@@ -59,7 +59,9 @@ const protect = async (req, res, next) => {
 const requireRole = (...roles) => (req, res, next) => {
   if (!req.user) return res.status(401).json({ message: 'Not authorised.' });
   if (!roles.includes(req.user.role)) {
-    return res.status(403).json({ message: 'You do not have permission to do that.' });
+    // Naming the required role tells the caller what would work, which a flat
+    // "no permission" does not.
+    return res.status(403).json({ message: `Only ${roles.join(' or ')} can do that.` });
   }
   next();
 };

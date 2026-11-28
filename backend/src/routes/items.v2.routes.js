@@ -287,6 +287,8 @@ router.put('/:id', protect, async (req, res, next) => {
     if (nextTitle.length > 120) return res.status(400).json({ message: 'Title is too long (max 120 characters)' });
     if (nextDesc.length > 2000) return res.status(400).json({ message: 'Description is too long (max 2000 characters)' });
     if (nextSub.length > 60) return res.status(400).json({ message: 'Subcategory is too long (max 60 characters)' });
+    const nextCustomCategory = b.customCategory !== undefined
+      ? oneValue(b.customCategory) : existing.customCategory;
     if (String(nextCustomCategory || '').trim().length > 60) {
       return res.status(400).json({ message: 'Custom category is too long (max 60 characters)' });
     }
@@ -303,8 +305,6 @@ router.put('/:id', protect, async (req, res, next) => {
     if (b.type !== undefined && !TYPES.includes(oneValue(b.type))) {
       return res.status(400).json({ message: 'type must be lost or found' });
     }
-    const nextCustomCategory = b.customCategory !== undefined
-      ? oneValue(b.customCategory) : existing.customCategory;
     if (nextCategory === 'Other' && !String(nextCustomCategory || '').trim()) {
       return res.status(400).json({ message: 'Please describe the category when you choose Other' });
     }
