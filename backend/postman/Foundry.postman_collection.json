@@ -238,13 +238,27 @@
           }
         },
         {
-          "name": "Register duplicate email (409)",
+          "name": "Register duplicate email (201 - no enumeration)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                  "// The API deliberately returns the same 201 for an address that",
+                  "// already exists. Returning 409 would let an attacker discover which",
+                  "// addresses are registered, so the test checks for silence, not a clash.",
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "",
+                  "pm.test('does not reveal that the address is taken', () => {",
+                  "  const msg = String(pm.response.json().message || '').toLowerCase();",
+                  "  pm.expect(msg).to.not.include('already registered');",
+                  "  pm.expect(msg).to.not.include('already exists');",
+                  "  pm.expect(msg).to.not.include('duplicate');",
+                  "});",
+                  "",
+                  "pm.test('no second account was created', () => {",
+                  "  pm.expect(pm.response.json().user).to.be.oneOf([undefined, null]);",
+                  "});"
                 ]
               }
             }
