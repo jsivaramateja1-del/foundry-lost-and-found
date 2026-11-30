@@ -13,6 +13,13 @@ app.use(helmet({
   // verification token is in the fragment and never leaves the browser, but a
   // full Referer would still leak the rest of the URL to any third-party asset.
   referrerPolicy: { policy: 'no-referrer' },
+  // One year rather than helmet's 180-day default, and subdomains included.
+  strictTransportSecurity: {
+    maxAge: 31536000,
+    includeSubDomains: true,
+    preload: false
+  },
+
   contentSecurityPolicy: {
     directives: {
       ...helmet.contentSecurityPolicy.getDefaultDirectives(),
@@ -51,8 +58,52 @@ app.use(cors({
   credentials: true
 }));
 
+app.use((req, res, next) => {
+  res.set('Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+  next();
+});
+
+/* The body limit stays at 8 MB because item photographs travel inside the JSON
+   body as base64 data URLs, capped at 5 MB by the item routes. A 50 KB JSON
+   limit would reject every photograph upload. What is bounded instead is the
+   shape of the document, which is what a hostile client actually abuses. */
 app.use(express.json({ limit: '8mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+const MAX_JSON_DEPTH = 10;
+const MAX_ARRAY_ITEMS = 100;
+
+function inspect(value, depth) {
+  if (depth > MAX_JSON_DEPTH) return 'depth';
+  if (Array.isArray(value)) {
+    if (value.length > MAX_ARRAY_ITEMS) return 'array';
+    for (const v of value) { const bad = inspect(v, depth + 1); if (bad) return bad; }
+    return null;
+  }
+  if (value && typeof value === 'object') {
+    const keys = Object.keys(value);
+    if (keys.length > MAX_ARRAY_ITEMS) return 'array';
+    for (const k of keys) { const bad = inspect(value[k], depth + 1); if (bad) return bad; }
+  }
+  return null;
+}
+
+/* A deeply nested document or a very long array costs more to parse and walk
+   than any legitimate request needs, and is the usual shape of a body-based
+   denial of service. Rejecting it before it reaches a handler is cheaper than
+   recovering afterwards. */
+app.use((req, res, next) => {
+  if (!req.body || typeof req.body !== 'object') return next();
+  const problem = inspect(req.body, 1);
+  if (problem === 'depth') {
+    return res.status(400).json({ message: 'That request is nested too deeply.' });
+  }
+  if (problem === 'array') {
+    return res.status(400).json({ message: 'That request contains too many entries.' });
+  }
+  next();
+});
 
 app.get('/api/health', (req, res) => {
   const { db } = require('./config/pg');
@@ -91,24 +142,50 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-app.use('/api/auth', require('./routes/auth.v2.routes'));
-app.use('/api/items', require('./routes/items.v2.routes'));
-app.use('/api/claims', require('./routes/claims.v2.routes'));
-app.use('/api/whatsapp', require('./routes/whatsapp.v2.routes'));
-app.use('/api/conversations', require('./routes/conversations.v2.routes'));
+/* Every mounted route is recorded so that a request to a path that exists, with
+   a method that does not, can answer 405 instead of a misleading 404. */
+const routeTable = [];
+
+function mount(prefix, router) {
+  (router.stack || []).forEach((layer) => {
+    if (!layer.route) return;
+    routeTable.push({
+      pattern: new RegExp('^' + (prefix + layer.route.path)
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/\\:([A-Za-z_][A-Za-z0-9_]*)/g, '[^/]+') + '/?$'),
+      methods: Object.keys(layer.route.methods).map((m) => m.toUpperCase())
+    });
+  });
+  app.use(prefix, router);
+}
+
+mount('/api/auth', require('./routes/auth.v2.routes'));
+mount('/api/items', require('./routes/items.v2.routes'));
+mount('/api/claims', require('./routes/claims.v2.routes'));
+mount('/api/whatsapp', require('./routes/whatsapp.v2.routes'));
+mount('/api/conversations', require('./routes/conversations.v2.routes'));
 
 const misc = require('./routes/misc.v2.routes');
-app.use('/api/notifications', misc.notifications);
-app.use('/api/dashboard', misc.dashboard);
-app.use('/api/leaderboard', misc.leaderboard);
-app.use('/api/campus', misc.campus);
-app.use('/api/reports', misc.reports);
-app.use('/api/admin', misc.admin);
+mount('/api/notifications', misc.notifications);
+mount('/api/dashboard', misc.dashboard);
+mount('/api/leaderboard', misc.leaderboard);
+mount('/api/campus', misc.campus);
+mount('/api/reports', misc.reports);
+mount('/api/admin', misc.admin);
 
 const frontendDir = path.join(__dirname, '..', '..', 'frontend');
 app.use(express.static(frontendDir));
 
 app.use((req, res) => {
+  const path = req.path.replace(/\/$/, '') || '/';
+  const match = routeTable.find((r) => r.pattern.test(path));
+  if (match) {
+    res.set('Allow', match.methods.join(', '));
+    return res.status(405).json({
+      message: `${req.method} is not allowed on this route.`,
+      allowed: match.methods
+    });
+  }
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
 });
 

@@ -121,7 +121,37 @@ const reject = async (id, note) =>
                       approval_note = $2
       where id = $1 returning *`, [id, note]));
 
+/* The row is anonymised rather than removed. A hard delete would cascade through
+   claims, messages and point events, destroying the other party's record of a
+   handover and leaving the audit log pointing at nothing. Every field that
+   identifies the person is cleared, the address is replaced with one that cannot
+   receive mail, the password is replaced with a value nobody holds, and
+   token_version is bumped so every issued token stops working. */
+const anonymise = async (userId, passwordHash) => {
+  const row = await one(
+    `update users
+        set name = 'Deleted User',
+            email = 'deleted-' || id::text || '@deleted.invalid',
+            password = $2,
+            avatar_url = null,
+            email_verified = false,
+            suspended = true,
+            suspended_reason = 'Account deleted by the owner',
+            suspended_at = now(),
+            token_version = token_version + 1,
+            verification_token_hash = null,
+            verification_token_expires = null,
+            reset_token_hash = null,
+            reset_token_expires = null
+      where id = $1
+      returning id`,
+    [userId, passwordHash]
+  );
+  return Boolean(row);
+};
+
 module.exports = {
+  anonymise,
   toUser, toSafeObject,
   findByEmail, findById, findByIdWithSecrets, create,
   markVerified, setVerificationToken, findByVerificationHash,

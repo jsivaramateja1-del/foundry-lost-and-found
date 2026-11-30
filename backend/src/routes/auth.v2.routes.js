@@ -22,6 +22,11 @@ const isFacultyEmail = (email) => {
   return String(email).toLowerCase().slice(at + 1) === PARENT_DOMAIN;
 };
 
+/* A homograph attack registers "аdmin@saiuniversity.edu.in" with a Cyrillic 'а'
+   and the address looks identical on screen. Any code point above ASCII is
+   refused outright: a real university address never needs one. */
+const hasNonAscii = (email) => /[^\x00-\x7F]/.test(String(email || ''));
+
 const isUniversityEmail = (email) => {
   const at = String(email || '').toLowerCase().lastIndexOf('@');
   if (at < 1) return false;
@@ -101,7 +106,20 @@ const authIpLimiter = rateLimit({
   message: { message: 'Too many attempts from this network. Please try again in a few minutes.' }
 });
 
+/* The two endpoints that send mail are the ones worth abusing: each request costs
+   a message and can be aimed at a victim's inbox. Three per address per hour is
+   enough for a person who mistyped, and useless for a mail bomb. */
+const mailPerEmailLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: positiveInt('RATE_LIMIT_MAIL_PER_EMAIL_MAX', 3),
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => String(((req && req.body) || {}).email || 'anon').trim().toLowerCase(),
+  message: { message: 'That address has been asked for too many emails. Try again later.' }
+});
+
 const authLimits = [authIpLimiter, authAccountLimiter, authLimiter];
+const mailLimits = [authIpLimiter, mailPerEmailLimiter, authLimiter];
 
 router.get('/config', (req, res) => {
   res.status(200).json({
@@ -123,6 +141,11 @@ router.post('/register', ...authLimits, async (req, res, next) => {
     const password = typeof req.body.password === 'string' ? req.body.password : '';
 
     if (name.length < 2) return res.status(400).json({ message: 'Please enter your name' });
+    if (hasNonAscii(email)) {
+      return res.status(400).json({
+        message: 'Use a plain address. Characters outside the standard alphabet are not accepted.'
+      });
+    }
     if (!isUniversityEmail(email)) {
       return res.status(400).json({ message: `Register with your Sai University address (@${PARENT_DOMAIN})` });
     }
@@ -228,7 +251,7 @@ router.post('/verify-email', ...authLimits, async (req, res, next) => {
   }
 });
 
-router.post('/resend-verification', ...authLimits, async (req, res, next) => {
+router.post('/resend-verification', ...mailLimits, async (req, res, next) => {
   try {
     const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const user = await users.findByEmail(email);
@@ -288,7 +311,7 @@ router.post('/login', ...authLimits, async (req, res, next) => {
   }
 });
 
-router.post('/forgot-password', ...authLimits, async (req, res, next) => {
+router.post('/forgot-password', ...mailLimits, async (req, res, next) => {
   try {
     const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const user = await users.findByEmail(email);
@@ -353,6 +376,34 @@ const updatePreferences = async (req, res, next) => {
 };
 router.patch('/preferences', protect, updatePreferences);
 router.post('/preferences', protect, updatePreferences);
+
+/* Deleting an account anonymises it. The password must be supplied again so a
+   borrowed session cannot destroy an account, and the row is kept so the other
+   party to a handover still has their record. */
+router.delete('/me', protect, async (req, res, next) => {
+  try {
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
+    const user = await users.findByIdWithSecrets(req.user.id);
+    if (!user) return res.status(404).json({ message: 'Account not found' });
+
+    const ok = password && await bcrypt.compare(password, user.password);
+    if (!ok) {
+      return res.status(403).json({ message: 'Enter your password to delete your account' });
+    }
+
+    const openClaims = await one(
+      `select count(*)::int as n from claims c join items i on i.id = c.item
+        where c.claimant = $1 and c.status = 'pending'`, [req.user.id]);
+    if (openClaims && openClaims.n > 0) {
+      return res.status(409).json({
+        message: 'Withdraw your pending claims before deleting your account.'
+      });
+    }
+
+    await users.anonymise(req.user.id, await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10));
+    res.status(200).json({ message: 'Your account has been deleted.' });
+  } catch (err) { next(err); }
+});
 
 router.post('/logout', protect, async (req, res, next) => {
   try {

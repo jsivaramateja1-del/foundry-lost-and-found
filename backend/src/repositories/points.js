@@ -15,12 +15,16 @@ const award = async (client, { userId, type, eventKey, itemId = null, claimId = 
   );
   if (inserted.rowCount === 0) return { credited: false };
 
+  /* A hard ceiling keeps the column sane even if an award path is ever repeated
+     more often than intended; the value written is always a positive integer. */
+  const MAX_POINTS = 999999;
+  const award = Math.max(0, Math.trunc(Number(points) || 0));
   await client.query(
     `update users
-        set points = points + $2,
+        set points = least(coalesce(points,0) + $2, $4),
             returns = returns + case when $3 = 'return' then 1 else 0 end
       where id = $1`,
-    [userId, points, type]
+    [userId, award, type, MAX_POINTS]
   );
   return { credited: true, points };
 };
