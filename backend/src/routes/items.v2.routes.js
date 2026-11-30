@@ -2,7 +2,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const users = require('../repositories/users');
 const items = require('../repositories/items');
-const { protect, requireRole, ADMIN_ROLES } = require('../middleware/auth.v2');
+const { protect, ADMIN_ROLES } = require('../middleware/auth.v2');
 
 const { itemIpLimit, itemAccountLimit } = require('../middleware/rateLimit');
 const { optionalAuth } = require('../middleware/auth.v2');

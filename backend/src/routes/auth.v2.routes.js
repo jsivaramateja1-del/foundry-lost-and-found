@@ -43,7 +43,10 @@ const passwordProblem = (password) => {
 };
 
 const signToken = (user) => jwt.sign(
-  { id: user.id, role: user.role, tv: user.tokenVersion },
+  /* No role claim. Privilege is read from the database row on every request
+     (middleware/auth.v2.js), so a role inside the token would be dead weight and
+     an invitation to trust it later. */
+  { id: user.id, tv: user.tokenVersion },
   process.env.JWT_SECRET,
   { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
 );
