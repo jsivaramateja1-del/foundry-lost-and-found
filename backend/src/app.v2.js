@@ -176,16 +176,25 @@ mount('/api/admin', misc.admin);
 const frontendDir = path.join(__dirname, '..', '..', 'frontend');
 app.use(express.static(frontendDir));
 
+/* Printed once at boot so a wrong resolution is obvious immediately rather than
+   only when someone opens a missing page. */
+console.log('[app] frontend directory:', frontendDir);
+console.log('[app] 404 page:', require('fs').existsSync(path.join(frontendDir, '404.html')) ? 'found' : 'MISSING');
+console.log('[app] 500 page:', require('fs').existsSync(path.join(frontendDir, '500.html')) ? 'found' : 'MISSING');
+
 /* A browser asking for a page should get a page, not a JSON body. The API keeps
    answering JSON so a fetch() caller still gets something it can parse. */
 function wantsHtml(req) {
-  const accept = String(req.headers.accept || '');
-  return accept.includes('text/html') && !req.path.startsWith('/api');
+  if (req.path.startsWith('/api')) return false;
+  return req.accepts(['html', 'json']) === 'html';
 }
 
 app.use((req, res) => {
-  const path = req.path.replace(/\/$/, '') || '/';
-  const match = routeTable.find((r) => r.pattern.test(path));
+  /* Named routePath, not path: a local `const path` shadowed the imported path
+     module, so path.join() below called .join on a string and threw, and every
+     browser 404 came back as a 500. */
+  const routePath = req.path.replace(/\/$/, '') || '/';
+  const match = routeTable.find((r) => r.pattern.test(routePath));
   if (match) {
     res.set('Allow', match.methods.join(', '));
     return res.status(405).json({
@@ -212,6 +221,10 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   }
   const status = err.statusCode || 500;
   if (status >= 500) console.error(err);
+
+  if (status >= 500 && wantsHtml(req)) {
+    return res.status(500).sendFile(path.join(frontendDir, '500.html'));
+  }
   res.status(status).json({
     message: status >= 500 ? 'Something went wrong on our side.' : err.message
   });
