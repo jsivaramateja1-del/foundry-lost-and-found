@@ -230,6 +230,18 @@ async function loadItems({ page = 1, append = false } = {}) {
 
   renderActiveFilters();
   el.count.textContent = 'Loading listings…';
+
+  /* Placeholder cards while the first page is on its way, so the board is the
+     shape of the result rather than an empty panel. Only on a fresh load: an
+     append keeps the cards already on screen. */
+  if (!append && el.grid) {
+    el.grid.innerHTML = Array.from({ length: 6 }, () =>
+      '<div class="card card--skeleton" aria-hidden="true">'
+      + '<div class="sk sk--media"></div>'
+      + '<div class="sk sk--line"></div>'
+      + '<div class="sk sk--line sk--short"></div>'
+      + '</div>').join('');
+  }
   const params = new URLSearchParams();
   if (state.q) params.set('q', state.q);
   if (state.type !== 'all') params.set('type', state.type);
@@ -313,7 +325,39 @@ function paintPagination(data) {
   }
 }
 
+/* The address bar mirrors the filters, so a filtered board can be bookmarked or
+   pasted into a class group and open on the same view. Only values that differ
+   from the defaults are written, which keeps an unfiltered board at a clean URL. */
+function syncUrl() {
+  const qs = new URLSearchParams();
+  if (state.q) qs.set('q', state.q);
+  if (state.type && state.type !== 'all') qs.set('type', state.type);
+  if (state.status && state.status !== 'all') qs.set('status', state.status);
+  if (state.category && state.category !== 'all') qs.set('category', state.category);
+  if (state.subcategory && state.subcategory !== 'all') qs.set('subcategory', state.subcategory);
+  if (state.location && state.location !== 'all') qs.set('location', state.location);
+  if (state.sort) qs.set('sort', state.sort);
+  if (state.page > 1) qs.set('page', String(state.page));
+  const next = qs.toString() ? window.location.pathname + '?' + qs.toString() : window.location.pathname;
+  window.history.replaceState({}, '', next + window.location.hash);
+}
+
+/* The reverse: read a shared link back into the filter controls. */
+function readUrl() {
+  const qs = new URLSearchParams(window.location.search);
+  if (qs.get('q')) state.q = qs.get('q');
+  if (qs.get('type')) state.type = qs.get('type');
+  if (qs.get('status')) state.status = qs.get('status');
+  if (qs.get('category')) state.category = qs.get('category');
+  if (qs.get('subcategory')) state.subcategory = qs.get('subcategory');
+  if (qs.get('location')) state.location = qs.get('location');
+  if (qs.get('sort')) state.sort = qs.get('sort');
+  if (qs.get('page')) state.page = Math.max(1, parseInt(qs.get('page'), 10) || 1);
+}
+
 function applyFilters() {
+  state.page = 1;
+  syncUrl();
   loadItems();
 }
 
@@ -832,6 +876,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.history.replaceState({}, '', window.location.pathname);
   }
 
+  readUrl();
+  /* Put the restored values back into the controls, so the form agrees with the
+     results the visitor is looking at. */
+  if (el.search && state.q) el.search.value = state.q;
+  if (el.type) el.type.value = state.type;
+  if (el.status) el.status.value = state.status;
+  if (el.category) el.category.value = state.category;
+  if (el.location) el.location.value = state.location;
+  if (el.sort) el.sort.value = state.sort;
   paintAuthState();
   initScrollReveal();
   initNotifications();

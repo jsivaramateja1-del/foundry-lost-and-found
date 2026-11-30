@@ -176,6 +176,13 @@ mount('/api/admin', misc.admin);
 const frontendDir = path.join(__dirname, '..', '..', 'frontend');
 app.use(express.static(frontendDir));
 
+/* A browser asking for a page should get a page, not a JSON body. The API keeps
+   answering JSON so a fetch() caller still gets something it can parse. */
+function wantsHtml(req) {
+  const accept = String(req.headers.accept || '');
+  return accept.includes('text/html') && !req.path.startsWith('/api');
+}
+
 app.use((req, res) => {
   const path = req.path.replace(/\/$/, '') || '/';
   const match = routeTable.find((r) => r.pattern.test(path));
@@ -185,6 +192,9 @@ app.use((req, res) => {
       message: `${req.method} is not allowed on this route.`,
       allowed: match.methods
     });
+  }
+  if (wantsHtml(req)) {
+    return res.status(404).sendFile(path.join(frontendDir, '404.html'));
   }
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
 });

@@ -2,7 +2,7 @@
   color-scheme: light;
   --muted: var(--ink-2);
   --ground:#F4EDE0; --surface:#FFFCF5; --sunken:#FBF5E9;
-  --ink:#2B2622; --ink-2:#5A5047; --ink-3:#8A867C;
+  --ink:#2B2622; --ink-2:#5A5047; --ink-3:#6E6A61;
   --line:#2B2622; --line-soft:rgba(43,38,34,.30);
   --primary:#C23B22; --primary-ink:#FFFCF5; --primary-hover:#A8331D; --primary-soft:#F26C4F;
 
@@ -36,7 +36,7 @@
 
 [data-theme="dark"] {
   --ground:#121110; --surface:#1B1917; --sunken:#232120;
-  --ink:#F5F2EA; --ink-2:#A39C92; --ink-3:#7E7871;
+  --ink:#F5F2EA; --ink-2:#A39C92; --ink-3:#948E86;
   --line:#2C2926; --line-soft:rgba(245,242,234,.40);
   --primary:#E85C3F; --primary-hover:#F26C4F;
   --on-primary:#1A1817; --on-teal:#0E1F1C; --primary-ink:#FFFCF5;
@@ -2047,4 +2047,100 @@ html.theme-changing .btn {
   .cplan__svg .blk .ct {
     font-size: 17px;
   }
+}
+
+/* Footer: three link groups plus a copyright line. */
+.footer__cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 26px 0 18px;
+}
+.footer__brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: var(--t-lg);
+  margin: 0 0 6px;
+}
+.footer__note {
+  max-width: 44ch;
+  margin: 0;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  align-items: center;
+}
+.footer__links a {
+  font-size: var(--t-sm);
+  font-weight: 600;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Long-form pages: privacy, terms and help. */
+.prose h2 {
+  font-family: var(--serif);
+  font-size: var(--t-lg);
+  margin: 30px 0 8px;
+}
+.prose p,
+.prose li {
+  font-size: var(--t-base);
+  color: var(--ink-2);
+  line-height: 1.65;
+}
+.prose ul,
+.prose ol {
+  padding-left: 22px;
+  margin: 8px 0 14px;
+}
+.prose li {
+  margin-bottom: 6px;
+}
+.prose strong {
+  color: var(--ink);
+}
+.prose a {
+  text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+  .footer__cols { flex-direction: column; gap: 16px; }
+}
+
+/* Content pages carry a single heading, so space-between only pushed it to the
+   far edge. These stack instead. */
+.page-head--stack {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+/* Skeleton cards: the shape of a result before the result arrives. */
+.card--skeleton {
+  pointer-events: none;
+  border-style: dashed;
+}
+.sk {
+  background: var(--sunken);
+  border-radius: 6px;
+  animation: sk-pulse 1.4s ease-in-out infinite;
+}
+.sk--media { height: 150px; margin-bottom: 12px; }
+.sk--line { height: 12px; margin-bottom: 8px; }
+.sk--short { width: 55%; }
+@keyframes sk-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk { animation: none; }
 }

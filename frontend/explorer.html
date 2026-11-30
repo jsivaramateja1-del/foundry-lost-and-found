@@ -4,11 +4,45 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Campus plan — Foundry</title>
+  <meta name="description" content="See what has been lost and found around the Sai University campus." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Foundry" />
+  <meta property="og:title" content="Campus plan — Foundry" />
+  <meta property="og:description" content="See what has been lost and found around the Sai University campus." />
+  <meta property="og:url" content="https://foundry-lost-and-found.onrender.com/explorer.html" />
+  <meta property="og:image" content="https://foundry-lost-and-found.onrender.com/og-image.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Campus plan — Foundry" />
+  <meta name="twitter:description" content="See what has been lost and found around the Sai University campus." />
+  <meta name="twitter:image" content="https://foundry-lost-and-found.onrender.com/og-image.svg" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="description" content="The Foundry campus plan now lives on the home page." />
 
-<link rel="stylesheet" href="assets/css/foundit.css?v=20261130H" />
-<script src="assets/js/explorer-redirect.js?v=20261130H"></script>
+<link rel="stylesheet" href="assets/css/foundit.css?v=20261130I" />
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer__cols">
+      <div>
+        <p class="footer__brand">foundry</p>
+        <p class="footer__note">A shared lost-and-found board for Sai University.
+          Built as a third-semester web technology project.</p>
+      </div>
+      <nav class="footer__links" aria-label="Footer">
+        <a href="index.html#browse">Board</a>
+        <a href="help.html">Help</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="help.html#about">About</a>
+      </nav>
+    </div>
+    <div class="footer__bottom">
+      <span>&copy; <span data-year>2026</span> Foundry &mdash; Sai Campus Lost &amp; Found</span>
+      <span>Not affiliated with any external service</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/explorer-redirect.js?v=20261130I"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -20,6 +54,12 @@
       <p>JavaScript is off, so the automatic redirect did not run. Use the link above.</p>
     </noscript>
   </main>
-<script src="assets/js/theme.js?v=20261130H"></script>
+<script src="assets/js/theme.js?v=20261130I"></script>
+<script>
+(function () {
+  var now = new Date().getFullYear();
+  document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = now; });
+})();
+</script>
 </body>
 </html>

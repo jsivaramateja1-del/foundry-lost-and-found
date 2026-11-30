@@ -4,12 +4,46 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin — Foundry</title>
+  <meta name="description" content="Staff tools for the Foundry board." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Foundry" />
+  <meta property="og:title" content="Administration — Foundry" />
+  <meta property="og:description" content="Staff tools for the Foundry board." />
+  <meta property="og:url" content="https://foundry-lost-and-found.onrender.com/admin.html" />
+  <meta property="og:image" content="https://foundry-lost-and-found.onrender.com/og-image.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Administration — Foundry" />
+  <meta name="twitter:description" content="Staff tools for the Foundry board." />
+  <meta name="twitter:image" content="https://foundry-lost-and-found.onrender.com/og-image.svg" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <script src="assets/js/theme-init.js?v=20261130H"></script>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer__cols">
+      <div>
+        <p class="footer__brand">foundry</p>
+        <p class="footer__note">A shared lost-and-found board for Sai University.
+          Built as a third-semester web technology project.</p>
+      </div>
+      <nav class="footer__links" aria-label="Footer">
+        <a href="index.html#browse">Board</a>
+        <a href="help.html">Help</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="help.html#about">About</a>
+      </nav>
+    </div>
+    <div class="footer__bottom">
+      <span>&copy; <span data-year>2026</span> Foundry &mdash; Sai Campus Lost &amp; Found</span>
+      <span>Not affiliated with any external service</span>
+    </div>
+  </div>
+</footer>
+
+  <script src="assets/js/theme-init.js?v=20261130I"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/foundit.css?v=20261130H" />
+  <link rel="stylesheet" href="assets/css/foundit.css?v=20261130I" />
   <meta name="theme-color" content="#F4EDE0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 </head>
@@ -149,8 +183,14 @@
     </div>
   </main>
 
-  <script src="assets/js/api.js?v=20261130H"></script>
-<script src="assets/js/theme.js?v=20261130H"></script>
-  <script src="assets/js/admin.js?v=20261130H"></script>
+  <script src="assets/js/api.js?v=20261130I"></script>
+<script src="assets/js/theme.js?v=20261130I"></script>
+  <script src="assets/js/admin.js?v=20261130I"></script>
+<script>
+(function () {
+  var now = new Date().getFullYear();
+  document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = now; });
+})();
+</script>
 </body>
 </html>

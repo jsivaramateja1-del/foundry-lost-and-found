@@ -4,13 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Foundry — Campus Lost &amp; Found | Sai University</title>
+  <meta name="description" content="Report a lost item or claim a found one. A shared lost-and-found board for Sai University." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Foundry" />
+  <meta property="og:title" content="Foundry — Campus Lost & Found — Foundry" />
+  <meta property="og:description" content="Report a lost item or claim a found one. A shared lost-and-found board for Sai University." />
+  <meta property="og:url" content="https://foundry-lost-and-found.onrender.com/index.html" />
+  <meta property="og:image" content="https://foundry-lost-and-found.onrender.com/og-image.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Foundry — Campus Lost & Found — Foundry" />
+  <meta name="twitter:description" content="Report a lost item or claim a found one. A shared lost-and-found board for Sai University." />
+  <meta name="twitter:image" content="https://foundry-lost-and-found.onrender.com/og-image.svg" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <meta name="description" content="A shared space for Sai University students to report lost belongings, browse found items and coordinate safe returns." />
-  <script src="assets/js/theme-init.js?v=20261130H"></script>
+  <script src="assets/js/theme-init.js?v=20261130I"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/foundit.css?v=20261130H" />
+  <link rel="stylesheet" href="assets/css/foundit.css?v=20261130I" />
   <meta name="theme-color" content="#F4EDE0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 </head>
@@ -339,36 +350,27 @@
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">
-      <div class="footer__grid">
-        <div>
-          <a href="index.html" class="logo" style="font-size:1.3rem;">foundry</a>
-          <p class="form-note" style="margin-top:.75rem;max-width:32ch;">
-            A campus lost &amp; found portal for Sai University. Built as a Web Technology project.
-          </p>
-        </div>
-        <div>
-          <h3 class="footer__head">Explore</h3>
-          <a href="#browse">Board</a>
-          <a href="#cplan">Campus plan</a>
-          <a href="#community">Community</a>
-        </div>
-        <div>
-          <h3 class="footer__head">Account</h3>
-          <a href="auth.html">Log in</a>
-          <a href="auth.html?mode=register">Create an account</a>
-          <a href="dashboard.html">Your dashboard</a>
-        </div>
-        <div>
-          <a href="#top" class="btn btn--ghost" id="back-to-top">Back to top ↑</a>
-        </div>
+  <div class="wrap">
+    <div class="footer__cols">
+      <div>
+        <p class="footer__brand">foundry</p>
+        <p class="footer__note">A shared lost-and-found board for Sai University.
+          Built as a third-semester web technology project.</p>
       </div>
-      <div class="footer__bottom">
-        <span class="disclaimer">Every listing on this site was posted by a student of Sai University.</span>
-        <span>Built for Sai University · 2026</span>
-      </div>
+      <nav class="footer__links" aria-label="Footer">
+        <a href="index.html#browse">Board</a>
+        <a href="help.html">Help</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="help.html#about">About</a>
+      </nav>
     </div>
-  </footer>
+    <div class="footer__bottom">
+      <span>&copy; <span data-year>2026</span> Foundry &mdash; Sai Campus Lost &amp; Found</span>
+      <span>Not affiliated with any external service</span>
+    </div>
+  </div>
+</footer>
 
   <div class="modal" id="modal-thread" role="dialog" aria-modal="true" aria-labelledby="thread-title">
     <div class="modal__panel">
@@ -584,9 +586,15 @@
     </div>
   </div>
 
-  <script src="assets/js/api.js?v=20261130H"></script>
-<script src="assets/js/theme.js?v=20261130H"></script>
-  <script src="assets/js/app.js?v=20261130H"></script>
-  <script src="assets/js/plan.js?v=20261130H"></script>
+  <script src="assets/js/api.js?v=20261130I"></script>
+<script src="assets/js/theme.js?v=20261130I"></script>
+  <script src="assets/js/app.js?v=20261130I"></script>
+  <script src="assets/js/plan.js?v=20261130I"></script>
+<script>
+(function () {
+  var now = new Date().getFullYear();
+  document.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = now; });
+})();
+</script>
 </body>
 </html>
