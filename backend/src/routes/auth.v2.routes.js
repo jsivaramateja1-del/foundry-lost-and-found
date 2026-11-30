@@ -148,7 +148,7 @@ router.post('/register', ...authLimits, async (req, res, next) => {
     const expires = new Date(Date.now() + 24 * 60 * 60 * 1000);
     await users.setVerificationToken(user.id, sha256(token), expires);
 
-    const link = `${appUrl()}/auth.html?verify=${token}`;
+    const link = `${appUrl()}/auth.html#verify=${token}`;
     const sent = await mailer.send('verification', user.email, { name: user.name, link });
 
     if (!sent.ok) {
@@ -235,7 +235,7 @@ router.post('/resend-verification', ...authLimits, async (req, res, next) => {
       await users.setVerificationToken(
         user.id, sha256(token), new Date(Date.now() + 24 * 60 * 60 * 1000));
       await mailer.send('verification', user.email, {
-        name: user.name, link: `${appUrl()}/auth.html?verify=${token}`
+        name: user.name, link: `${appUrl()}/auth.html#verify=${token}`
       });
     }
     res.status(200).json({

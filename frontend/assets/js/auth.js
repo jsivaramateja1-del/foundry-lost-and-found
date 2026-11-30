@@ -138,8 +138,22 @@ if (resendBtn) {
   });
 }
 
-const verifyToken = params.get('verify');
+/* The verification token travels in the URL fragment, not the query string.
+   A fragment is never sent to the server, so it cannot reach access logs or a
+   proxy log, and it is stripped from the Referer header, so it cannot leak to a
+   third party. The ?verify= form is still read for links already in inboxes. */
+const hashParams = new URLSearchParams(window.location.hash.slice(1));
+const verifyToken = hashParams.get('verify') || params.get('verify');
 if (verifyToken) {
+  /* Clear it from the address bar and from history as soon as it has been read,
+     so a screenshot or a shared screen does not hand it on. */
+  try {
+    const clean = new URL(window.location.href);
+    clean.hash = '';
+    clean.searchParams.delete('verify');
+    window.history.replaceState(null, '', clean.pathname + (clean.search || ''));
+  } catch (e) { /* history is best-effort; verification still runs */ }
+
   const notice = document.getElementById('auth-notice');
   (async () => {
     try {

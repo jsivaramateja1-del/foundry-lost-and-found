@@ -9,6 +9,10 @@ app.set('trust proxy', 1);
 
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
+  // Nothing should be told where a visitor came from. Defence in depth: the
+  // verification token is in the fragment and never leaves the browser, but a
+  // full Referer would still leak the rest of the URL to any third-party asset.
+  referrerPolicy: { policy: 'no-referrer' },
   contentSecurityPolicy: {
     directives: {
       ...helmet.contentSecurityPolicy.getDefaultDirectives(),
