@@ -2,7 +2,7 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const users = require('../repositories/users');
 const items = require('../repositories/items');
-const { protect, requireRole } = require('../middleware/auth.v2');
+const { protect, requireRole, ADMIN_ROLES } = require('../middleware/auth.v2');
 
 const { itemIpLimit, itemAccountLimit } = require('../middleware/rateLimit');
 const { optionalAuth } = require('../middleware/auth.v2');
@@ -265,6 +265,13 @@ router.put('/:id', protect, async (req, res, next) => {
     if (existing.reportedBy !== req.user.id) {
       return res.status(403).json({ message: 'You can only edit your own listing' });
     }
+    /* A listing hidden by a moderator is out of the owner's hands until staff
+       restore it; editing it would let them rewrite the content that was hidden. */
+    if (existing.status === 'hidden' && !ADMIN_ROLES.includes(req.user.role)) {
+      return res.status(403).json({
+        message: 'This listing was hidden by a moderator and cannot be edited.'
+      });
+    }
     const b = req.body || {};
 
     const nextTitle = oneValue(b.title) || existing.title;
@@ -319,8 +326,8 @@ router.put('/:id', protect, async (req, res, next) => {
       return res.status(400).json({ message: 'The date cannot be in the future' });
     }
     if (nextImage) {
-      if (nextImage.length > 400 * 1024) {
-        return res.status(400).json({ message: 'That photo is too large (max 400 KB).' });
+      if (nextImage.length > IMAGE_LIMIT_BYTES) {
+        return res.status(400).json({ message: 'That photo is too large (max 5 MB).' });
       }
       if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(nextImage)) {
         return res.status(400).json({ message: 'The photo must be a PNG, JPEG or WebP image.' });

@@ -116,20 +116,22 @@ const ui = {
   }
 };
 
-function logoutAndGo(target = 'index.html') {
+async function logoutAndGo(target = 'index.html') {
   const token = Auth.token;
-  Auth.clear();
-  window.location.replace(target);
+  /* Ask the server to invalidate the token before leaving the page. Navigating
+     first aborted the request, so the token stayed valid server-side and a copied
+     one would still have worked. The redirect happens in finally either way, so a
+     failed call cannot strand the user on a signed-in page. */
   if (token) {
     try {
-      fetch(`${API_BASE}/auth/logout`, {
+      await fetch(`${API_BASE}/auth/logout`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
-      }).catch(() => {});
-    } catch {
-
-    }
+      });
+    } catch (e) { /* sign out locally regardless */ }
   }
+  Auth.clear();
+  window.location.replace(target);
 }
 
 const THEME_KEY = 'foundry.theme';

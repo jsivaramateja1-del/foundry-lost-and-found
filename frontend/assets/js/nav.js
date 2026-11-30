@@ -30,9 +30,39 @@
     setInterval(ping, 60000);
   }
 
+  /* The report modal lives on index.html, and only app.js wires the buttons that
+     open it. Pages that load nav.js but not app.js were left with a dead control,
+     so the same intent is handled here by sending the visitor to the board with
+     the flag app.js already understands. */
+  function wireReportButtons() {
+    document.querySelectorAll('[data-open-report]').forEach(function (btn) {
+      if (btn.getAttribute('data-report-wired') === '1') return;
+      btn.setAttribute('data-report-wired', '1');
+      btn.addEventListener('click', function (event) {
+        var A = auth();
+        if (!A || !A.isLoggedIn) {
+          event.preventDefault();
+          if (typeof ui !== 'undefined' && ui.toast) ui.toast('Please log in to report an item');
+          if (A && A.requireLogin) A.requireLogin('index.html');
+          return;
+        }
+        event.preventDefault();
+        window.location.href = 'index.html?report=1';
+      });
+    });
+  }
+
   function init() {
     paint();
     startHeartbeat();
+    wireReportButtons();
+
+    /* initNotifications lives in api.js, which every page loads, but only
+       index/dashboard/admin called it - so the Alerts button did nothing on the
+       other pages. */
+    if (typeof initNotifications === 'function') {
+      try { initNotifications(); } catch (e) { /* the nav must not break a page */ }
+    }
 
     var logout = document.getElementById('header-logout');
     if (logout) {

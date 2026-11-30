@@ -51,7 +51,7 @@ const dashboard = express.Router();
 
 dashboard.get('/me', protect, async (req, res, next) => {
   try {
-    const mine = await items.list({ reportedBy: req.user.id, includeHidden: true }, { limit: 50 });
+    const mine = await items.list({ reportedBy: req.user.id, includeHidden: true, includeReturned: true }, { limit: 500 });
     const ledger = await points.forUser(req.user.id, 20);
     const audit = await points.auditUser(req.user.id);
     const unread = await one(
@@ -395,6 +395,15 @@ admin.patch('/items/:id/status', protect, requireRole('admin', 'superadmin'), as
     }
     const existing = await items.findByIdRaw(req.params.id);
     if (!existing) return res.status(404).json({ message: 'Listing not found' });
+
+    /* returned is terminal. Reopening it would let the item be claimed a second
+       time and pay a fresh set of points to a different claimant, because the
+       points dedupe key includes the user id. */
+    if (existing.status === 'returned') {
+      return res.status(409).json({
+        message: 'This listing has been returned and cannot be reopened.'
+      });
+    }
 
     const updated = await items.setStatus(existing.id, next_);
     await notify.audit({

@@ -179,11 +179,13 @@
     var claims = (d && d.claims) || [];
     var box = document.getElementById("profile-claims");
     if (!claims.length) { box.innerHTML = '<p class="note">You have not claimed anything yet.</p>'; return; }
-    box.innerHTML = '<table class="table"><thead><tr><th>Item</th><th>Your message</th><th>Status</th><th>Sent</th></tr></thead><tbody>' +
+    /* .table has min-width:520px, so without a scroll container of its own this
+       table pushed the whole profile page sideways at phone widths. */
+    box.innerHTML = '<div class="table-scroll"><table class="table"><thead><tr><th>Item</th><th>Your message</th><th>Status</th><th>Sent</th></tr></thead><tbody>' +
       claims.map(function (c) {
         return "<tr><td>" + esc(c.itemTitle || c.title || c.item || "") + "</td><td>" + esc(c.message || "") +
           "</td><td>" + esc(c.status || "") + "</td><td>" + when(c.createdAt) + "</td></tr>";
-      }).join("") + "</tbody></table>";
+      }).join("") + "</tbody></table></div>";
   }).catch(function () {
     document.getElementById("profile-claims").innerHTML = '<p class="note">Could not load your claims.</p>';
   });

@@ -1952,3 +1952,8 @@ html.theme-changing .btn {
   resize: vertical;
 }
 .modal__compose .modal__actions { margin-top: 0; }
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

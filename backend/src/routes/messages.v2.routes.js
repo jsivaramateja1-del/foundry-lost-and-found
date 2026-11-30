@@ -1,3 +1,4 @@
+const { messageIpLimit, messageAccountLimit } = require('../middleware/rateLimit');
 const express = require('express');
 const { protect } = require('../middleware/auth.v2');
 const messages = require('../repositories/messages');
@@ -18,19 +19,23 @@ router.get('/', protect, async (req, res, next) => {
 
     await messages.touchPresence(req.user.id);
 
+    /* Presence is only disclosed for someone the caller already shares a thread
+       with. Before this, any authenticated user could read any other user's
+       last_seen_at by passing their id, and user ids are public on the leaderboard. */
+    const sharesThread = !!(withId && (conversations || []).some((c) => c.otherId === withId));
+
     res.json({
       messages: thread,
       isReporter: audience.isReporter,
-      reporterId: audience.reporterId,
       canMessage: audience.isReporter ? (audience.others || []) : [audience.reporterId],
       conversations: conversations || [],
       otherTyping: await messages.typingOn(req.params.id, req.user.id),
-      otherLastSeen: withId ? await messages.presenceOf(withId) : null
+      otherLastSeen: sharesThread ? await messages.presenceOf(withId) : null
     });
   } catch (err) { next(err); }
 });
 
-router.post('/', protect, async (req, res, next) => {
+router.post('/', messageIpLimit, protect, messageAccountLimit, async (req, res, next) => {
   try {
     const body = req.body || {};
     const result = await messages.send(req.params.id, req.user.id, body.recipientId, body.body, body.image);

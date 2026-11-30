@@ -39,6 +39,8 @@ const claimAccountLimit = accountLimiter('RATE_LIMIT_CLAIMS_MAX', 20);
 const reportIpLimit = ipLimiter('RATE_LIMIT_REPORTS_IP_MAX', 30);
 const reportAccountLimit = accountLimiter('RATE_LIMIT_REPORTS_MAX', 10);
 
+const messageIpLimit = ipLimiter('RATE_LIMIT_MESSAGES_IP_MAX', 120);
+const messageAccountLimit = accountLimiter('RATE_LIMIT_MESSAGES_MAX', 30);
 const whatsappIpLimit = ipLimiter('RATE_LIMIT_WHATSAPP_IP_MAX', 30);
 const whatsappAccountLimit = accountLimiter('RATE_LIMIT_WHATSAPP_MAX', 10);
 
@@ -51,6 +53,7 @@ module.exports = {
   claimAccountLimit,
   reportIpLimit,
   reportAccountLimit,
+  messageIpLimit, messageAccountLimit,
   whatsappIpLimit,
   whatsappAccountLimit
 };

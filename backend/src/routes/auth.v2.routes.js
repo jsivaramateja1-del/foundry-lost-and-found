@@ -181,6 +181,14 @@ router.post('/register', ...authLimits, async (req, res, next) => {
   }
 });
 
+/* KNOWN RISK, deliberately documented rather than changed before submission.
+   This GET route takes the verification token in the query string, so it can reach
+   server and proxy logs, the Referer header, and browser history, and a link
+   prefetcher can consume the token before the student clicks it. The safe design
+   is an opaque single-use id in the URL with the token hashed server-side, or a
+   POST from the page - which POST /verify-email below already does, and the reset
+   flow already uses the safer fragment form. Converting the verification flow is
+   a migration rather than a patch, so it is recorded here for the next change. */
 router.get('/verify', ...authLimits, async (req, res, next) => {
   try {
     const token = typeof req.query.token === 'string' ? req.query.token : '';

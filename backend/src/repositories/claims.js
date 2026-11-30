@@ -95,12 +95,16 @@ const complete = (claimId, confirmerId, codeMatches) => transaction(async (clien
     return { error: 'item-not-claimed' };
   }
 
-  await client.query(
-    `update claims set status='completed', handover_confirmed_by=$2, handover_confirmed_at=now()
-      where id=$1`, [claimId, confirmerId]);
+  /* The item is flipped first, so the row-count check happens before anything is
+     written. Previously the claim was marked completed and then the item update
+     could fail, leaving a completed claim on an unreturned item. */
   const done = await client.query(
     "update items set status='returned' where id=$1 and status='claimed' returning id", [claim.item]);
   if (done.rowCount === 0) return { error: 'item-not-claimed' };
+
+  await client.query(
+    `update claims set status='completed', handover_confirmed_by=$2, handover_confirmed_at=now()
+      where id=$1`, [claimId, confirmerId]);
 
   const itemRow = (await client.query('select * from items where id=$1', [claim.item])).rows[0];
 

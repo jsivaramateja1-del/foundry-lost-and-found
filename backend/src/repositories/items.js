@@ -43,7 +43,10 @@ const buildFilter = (f = {}) => {
 
   if (!f.includeHidden) clauses.push("i.status <> 'hidden'");
 
-  if (!f.status) clauses.push("i.status <> 'returned'");
+  /* The board hides returned listings unless a status is asked for. Callers that
+     are counting a user's own history - the dashboard and claims received - pass
+     includeReturned so their totals and their claim lists are not silently short. */
+  if (!f.status && !f.includeReturned) clauses.push("i.status <> 'returned'");
   if (f.type) add('i.type = $?', f.type);
   if (f.category) add('i.category = $?', f.category);
   if (f.subcategory) add('i.subcategory = $?', f.subcategory);

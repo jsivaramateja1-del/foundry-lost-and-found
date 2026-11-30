@@ -91,6 +91,13 @@ const transaction = async (fn) => {
   try {
     await client.query('BEGIN');
     const result = await fn(client);
+    /* A callback that resolves to {error:...} is reporting a refusal, not a
+       success. Committing there would persist whatever it wrote before giving up,
+       so the transaction rolls back instead. */
+    if (result && typeof result === 'object' && result.error) {
+      await client.query('ROLLBACK');
+      return result;
+    }
     await client.query('COMMIT');
     return result;
   } catch (err) {

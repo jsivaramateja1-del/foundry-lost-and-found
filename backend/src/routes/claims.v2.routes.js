@@ -83,7 +83,7 @@ router.get('/mine', protect, async (req, res, next) => {
 
 router.get('/received', protect, async (req, res, next) => {
   try {
-    const own = await items.list({ reportedBy: req.user.id, includeHidden: true }, { limit: 50 });
+    const own = await items.list({ reportedBy: req.user.id, includeHidden: true, includeReturned: true }, { limit: 500 });
     const all = [];
     for (const item of own.items) {
       const rows = await claims.findByItem(item.id);
@@ -161,6 +161,16 @@ router.post('/:id/complete', claimIpLimit, protect, claimAccountLimit, async (re
     const item = await items.findByIdRaw(claim.item);
     if (!item || item.reportedBy !== req.user.id) {
       return res.status(403).json({ message: 'Only the person who posted the item can complete the handover' });
+    }
+
+    /* A code with no lifetime stays usable for as long as the claim exists, so a
+       leak from an old screenshot would still complete a handover months later.
+       The window runs from approval, which is when the code was first shown. */
+    const approvedAt = claim.reviewedAt ? new Date(claim.reviewedAt).getTime() : null;
+    if (approvedAt && Date.now() - approvedAt > 48 * 60 * 60 * 1000) {
+      return res.status(410).json({
+        message: 'That handover code has expired. Ask the poster to review the claim again.'
+      });
     }
 
     const supplied = String(req.body.code || '').trim();
