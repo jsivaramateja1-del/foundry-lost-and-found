@@ -103,7 +103,10 @@ main > h1:first-child, main > .page-head:first-child { margin-top:0; }
 .reveal-line { display:block; overflow:hidden; padding-bottom:.12em; }
 .reveal-line > span { display:block; }
 .marquee {
-  overflow:hidden; max-width:100vw; border-top:2px solid var(--line); border-bottom:2px solid var(--line);
+  /* 100vw includes the scrollbar, so on a phone it makes the page wider than
+     the screen and the whole layout can be dragged sideways. 100% is the
+     container, which is what was meant. */
+  overflow:hidden; max-width:100%; border-top:2px solid var(--line); border-bottom:2px solid var(--line);
   background:var(--sunken); padding:9px 0;
 }
 .marquee__track { display:flex; gap:26px; width:max-content; }
@@ -714,7 +717,7 @@ header.site-header > .brand:hover { text-decoration: none; }
 
 .panel__head { flex-wrap:wrap; }
 
-.notifications__panel { width:min(320px, calc(100vw - 2 * var(--pad))); }
+.notifications__panel { width:min(320px, calc(100% - 2 * var(--pad))); }
 @media (max-width:480px) {
   .notifications__panel { position:fixed; left:var(--pad); right:var(--pad);
     top:auto; width:auto; }
@@ -1971,4 +1974,56 @@ html.theme-changing .btn {
 }
 .form-note--ok {
   color: #1b6b3a;
+}
+
+/* The theme button holds both icons; the theme decides which is visible, so the
+   control never depends on a glyph the visitor's font may not carry. */
+.theme-icon {
+  display: none;
+}
+[data-theme-icon] .theme-icon--moon {
+  display: block;
+}
+[data-theme="dark"] [data-theme-icon] .theme-icon--moon {
+  display: none;
+}
+[data-theme="dark"] [data-theme-icon] .theme-icon--sun {
+  display: block;
+}
+
+/* Mobile header and page titles.
+   The header row had a fixed height while its buttons were allowed to wrap, so
+   once the action buttons no longer fitted on one line they overlapped each
+   other and the right-hand controls were clipped - which is why the Alerts and
+   theme buttons disappeared on a phone. Letting the row grow fixes that.
+   Page titles used space-between, which pushed the h1 to the opposite edge from
+   its eyebrow on narrow screens; they now stack. */
+@media (max-width: 700px) {
+  .site-header__inner {
+    height: auto;
+    min-height: 60px;
+    padding: 8px var(--pad);
+    gap: 8px;
+  }
+  .header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .header-actions .btn {
+    flex: 0 0 auto;
+    min-width: 44px;
+  }
+  .page-head {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .page-head .display {
+    font-size: clamp(1.7rem, 9vw, 2.5rem);
+    line-height: 1.1;
+  }
 }

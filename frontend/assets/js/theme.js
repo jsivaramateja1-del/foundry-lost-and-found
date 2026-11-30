@@ -14,8 +14,11 @@
     document.querySelectorAll("[data-theme-icon]").forEach(paintIcon);
   }
 
+  /* Both icons are in the markup and CSS shows the one that matches the theme.
+     Setting textContent here used to replace them with a glyph that some device
+     fonts do not have, which is how the button ended up showing an asterisk. */
   function paintIcon(el) {
-    el.textContent = root.getAttribute("data-theme") === "dark" ? "☀" : "☾";
+    el.setAttribute('data-theme-state', root.getAttribute('data-theme') || 'light');
   }
 
   function spinIcon(button) {
