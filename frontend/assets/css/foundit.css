@@ -1191,7 +1191,13 @@ html { scroll-padding-top:84px; }
   .site-header .header-actions { display: flex; position: static; gap: 0; }
   .site-header .nav { display: none; }
 
-  .site-header .header-actions > *:not(.theme-toggle):not(.menu-toggle):not(#who) { display: none; }
+  /* Hiding everything, then re-showing the two controls that stay. The earlier
+     version hid with :not(#who), and an id inside :not() counts as an id for
+     specificity - 1,4,0 - which outranked the 0,5,0 rule that reveals the menu,
+     so opening the menu never brought the buttons back. No id here now. */
+  .site-header .header-actions > * { display: none; }
+  .site-header .header-actions > .theme-toggle,
+  .site-header .header-actions > .menu-toggle { display: inline-flex; }
   .site-header .header-actions #who {
     display: block; order: -1; flex: 1 0 100%; text-align: right;
     font-size: var(--t-xs); margin: 0 0 2px; white-space: nowrap;
