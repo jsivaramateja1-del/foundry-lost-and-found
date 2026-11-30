@@ -377,6 +377,42 @@ const updatePreferences = async (req, res, next) => {
 router.patch('/preferences', protect, updatePreferences);
 router.post('/preferences', protect, updatePreferences);
 
+/* Changing a password from inside the account, rather than through the emailed
+   reset link. The current password must be given again, so a borrowed session
+   cannot lock the owner out. token_version is bumped afterwards, which ends every
+   other session - the caller is told so before the redirect. */
+router.patch('/password', protect, async (req, res, next) => {
+  try {
+    const b = req.body || {};
+    const current = typeof b.currentPassword === 'string' ? b.currentPassword : '';
+    const next = typeof b.newPassword === 'string' ? b.newPassword : '';
+    const confirm = typeof b.confirmPassword === 'string' ? b.confirmPassword : '';
+
+    if (!current || !next || !confirm) {
+      return res.status(400).json({ message: 'Fill in all three fields.' });
+    }
+    if (next !== confirm) {
+      return res.status(400).json({ message: 'The new passwords do not match.' });
+    }
+    const pwProblem = passwordProblem(next);
+    if (pwProblem) return res.status(400).json({ message: pwProblem });
+
+    const user = await users.findByIdWithSecrets(req.user.id);
+    if (!user) return res.status(404).json({ message: 'Account not found' });
+
+    const correct = await bcrypt.compare(current, user.password);
+    if (!correct) {
+      return res.status(403).json({ message: 'Current password is incorrect.' });
+    }
+    if (current === next) {
+      return res.status(400).json({ message: 'New password must be different.' });
+    }
+
+    await users.setPasswordAndBumpVersion(req.user.id, await bcrypt.hash(next, 10));
+    res.status(200).json({ message: 'Password changed. Please log in again.' });
+  } catch (err) { next(err); }
+});
+
 /* Deleting an account anonymises it. The password must be supplied again so a
    borrowed session cannot destroy an account, and the row is kept so the other
    party to a handover still has their record. */

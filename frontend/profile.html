@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Profile — Foundry</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <script src="assets/js/theme-init.js?v=20261130C"></script>
+  <script src="assets/js/theme-init.js?v=20261130D"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/foundit.css?v=20261130C" />
+  <link rel="stylesheet" href="assets/css/foundit.css?v=20261130D" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -88,9 +88,68 @@
     <div class="section-head" style="margin-top:34px"><h2>Your claims</h2></div>
     <div id="profile-claims"><p class="note">Loading…</p></div>
 
+    <div class="section-head" style="margin-top:34px"><h2>Change your password</h2></div>
+    <form class="panel" id="password-form" novalidate>
+      <p class="form-error" id="password-error" role="alert" data-show="false"></p>
+      <div class="field">
+        <label for="pw-current">Current password</label>
+        <input class="input" id="pw-current" type="password" autocomplete="current-password" required />
+      </div>
+      <div class="field">
+        <label for="pw-new">New password</label>
+        <input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="8" required />
+        <p class="form-note" id="pw-strength" data-show="false"></p>
+      </div>
+      <div class="field">
+        <label for="pw-confirm">Confirm new password</label>
+        <input class="input" id="pw-confirm" type="password" autocomplete="new-password" minlength="8" required />
+        <p class="form-note" id="pw-match" data-show="false"></p>
+      </div>
+      <button class="btn btn--solid" type="submit" id="pw-submit" disabled>Change password</button>
+    </form>
+
+    <div class="section-head" style="margin-top:34px"><h2>Danger zone</h2></div>
+    <div class="panel panel--danger">
+      <p><strong>Delete your account</strong></p>
+      <p class="note">Your listings stay on the board but your name is replaced with
+        &ldquo;Deleted User&rdquo;. Your claims history is kept so the other party keeps their
+        record. You will be signed out everywhere.</p>
+      <button class="btn btn--danger" type="button" id="delete-account">Delete account</button>
+    </div>
+
     <p class="form-error" id="profile-error" data-show="false"></p>
   </section>
 </main>
+
+<div class="modal" id="modal-delete" role="dialog" aria-modal="true" aria-labelledby="modal-delete-title">
+  <div class="modal__panel">
+    <div class="modal__head">
+      <div>
+        <p class="eyebrow">Danger zone</p>
+        <h2 id="modal-delete-title">Delete your account</h2>
+      </div>
+      <button class="modal__close" type="button" data-close-delete aria-label="Close">&#10005;</button>
+    </div>
+
+    <p class="note">This will permanently delete your account. This cannot be undone.</p>
+
+    <form id="delete-form" novalidate>
+      <p class="form-error" id="delete-error" role="alert" data-show="false"></p>
+      <div class="field">
+        <label for="del-password">Your password</label>
+        <input class="input" id="del-password" type="password" autocomplete="current-password" required />
+      </div>
+      <div class="field">
+        <label for="del-confirm">Type DELETE to confirm</label>
+        <input class="input" id="del-confirm" type="text" autocomplete="off" required />
+      </div>
+      <div class="modal__actions">
+        <button class="btn btn--danger" type="submit" id="del-submit" disabled>Delete my account</button>
+        <button class="btn" type="button" data-close-delete>Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <footer class="site-footer">
   <div class="wrap"><div class="footer__bottom">
@@ -98,9 +157,9 @@
   </div></div>
 </footer>
 
-<script src="assets/js/api.js?v=20261130C"></script>
-<script src="assets/js/nav.js?v=20261130C"></script>
-<script src="assets/js/theme.js?v=20261130C"></script>
-<script src="assets/js/profile.js?v=20261130C"></script>
+<script src="assets/js/api.js?v=20261130D"></script>
+<script src="assets/js/nav.js?v=20261130D"></script>
+<script src="assets/js/theme.js?v=20261130D"></script>
+<script src="assets/js/profile.js?v=20261130D"></script>
 </body>
 </html>
