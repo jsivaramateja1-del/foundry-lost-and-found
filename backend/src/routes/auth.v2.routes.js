@@ -1,7 +1,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const { one } = require('../config/pg');
+const { one, many } = require('../config/pg');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 
@@ -46,6 +46,44 @@ const passwordProblem = (password) => {
   }
   return null;
 };
+
+/* ---------------------------------------------------------------- refresh tokens
+   The access token is short-lived and stateless. The refresh token is the
+   opposite: opaque, stored only as a SHA-256 hash, rotated on every use, and
+   revocable. A refresh token that has already been used is revoked, so a stolen
+   copy stops working the moment the real user refreshes. */
+const REFRESH_DAYS = 30;
+
+const newRefreshToken = () => crypto.randomBytes(32).toString('hex');
+const hashRefresh = (raw) => crypto.createHash('sha256').update(String(raw)).digest('hex');
+
+const issueRefresh = async (userId) => {
+  const raw = newRefreshToken();
+  await one(
+    `insert into refresh_tokens (user_id, token_hash, expires_at)
+     values ($1, $2, now() + ($3 || ' days')::interval)`,
+    [userId, hashRefresh(raw), String(REFRESH_DAYS)]
+  );
+  return raw;
+};
+
+const revokeRefresh = async (raw) => {
+  if (!raw) return false;
+  const res = await one(
+    `update refresh_tokens set revoked_at = now()
+      where token_hash = $1 and revoked_at is null
+      returning id`, [hashRefresh(raw)]);
+  return Boolean(res);
+};
+
+const revokeAllRefresh = async (userId) => {
+  await many(
+    `update refresh_tokens set revoked_at = now()
+      where user_id = $1 and revoked_at is null`, [userId]);
+};
+
+const findRefresh = async (raw) => one(
+  `select * from refresh_tokens where token_hash = $1`, [hashRefresh(raw)]);
 
 const signToken = (user) => jwt.sign(
   /* No role claim. Privilege is read from the database row on every request
@@ -298,6 +336,7 @@ router.post('/login', ...authLimits, async (req, res, next) => {
     }
 
     const token = signToken(user);
+    const refreshToken = await issueRefresh(user.id);
 
     mailer.send('signin', user.email, {
       name: user.name,
@@ -305,7 +344,7 @@ router.post('/login', ...authLimits, async (req, res, next) => {
       device: String(req.headers['user-agent'] || '').slice(0, 120)
     }).catch(() => {});
 
-    res.status(200).json({ token, user: publicUser(user) });
+    res.status(200).json({ token, refreshToken, user: publicUser(user) });
   } catch (err) {
     next(err);
   }
@@ -409,6 +448,7 @@ router.patch('/password', protect, async (req, res, next) => {
     }
 
     await users.setPasswordAndBumpVersion(req.user.id, await bcrypt.hash(next, 10));
+    await revokeAllRefresh(req.user.id);
     res.status(200).json({ message: 'Password changed. Please log in again.' });
   } catch (err) { next(err); }
 });
@@ -436,14 +476,48 @@ router.delete('/me', protect, async (req, res, next) => {
       });
     }
 
+    await revokeAllRefresh(req.user.id);
     await users.anonymise(req.user.id, await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10));
     res.status(200).json({ message: 'Your account has been deleted.' });
+  } catch (err) { next(err); }
+});
+
+/* Exchanges a refresh token for a new access token and a new refresh token.
+   Public by design: the caller's access token may already have expired, which is
+   the whole reason they are here. */
+router.post('/refresh', ...authLimits, async (req, res, next) => {
+  try {
+    const raw = typeof req.body.refreshToken === 'string' ? req.body.refreshToken.trim() : '';
+    if (!raw) return res.status(400).json({ message: 'A refresh token is required' });
+
+    const row = await findRefresh(raw);
+    if (!row) return res.status(401).json({ message: 'That session has ended. Please sign in again.' });
+    if (row.revoked_at) return res.status(401).json({ message: 'That session has ended. Please sign in again.' });
+    if (new Date(row.expires_at).getTime() <= Date.now()) {
+      return res.status(401).json({ message: 'That session has expired. Please sign in again.' });
+    }
+
+    const user = await users.findById(row.user_id);
+    if (!user || user.suspended || user.pendingApproval) {
+      return res.status(401).json({ message: 'That account cannot be refreshed. Please sign in again.' });
+    }
+
+    /* Rotation: the presented token is spent before the replacement is issued, so
+       a replay of the old one fails. */
+    await revokeRefresh(raw);
+    const accessToken = signToken(user);
+    const refreshToken = await issueRefresh(user.id);
+
+    res.status(200).json({ token: accessToken, refreshToken, user: publicUser(user) });
   } catch (err) { next(err); }
 });
 
 router.post('/logout', protect, async (req, res, next) => {
   try {
     await users.bumpTokenVersion(req.user.id);
+    /* Every refresh token for this user dies with the session, not just the one
+       the client happened to send. */
+    await revokeAllRefresh(req.user.id);
     res.status(200).json({ message: 'Signed out' });
   } catch (err) {
     next(err);

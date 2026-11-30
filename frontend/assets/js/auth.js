@@ -69,8 +69,8 @@ function showError(id, message) {
   box.dataset.show = message ? 'true' : 'false';
 }
 
-function finish(token, user) {
-  Auth.save(token, user);
+function finish(token, user, refreshToken) {
+  Auth.save(token, user, refreshToken);
   window.location.href = nextUrl;
 }
 
@@ -207,7 +207,7 @@ document.getElementById('form-login').addEventListener('submit', async (event) =
       return;
     }
 
-    finish(data.token, data.user);
+    finish(data.token, data.user, data.refreshToken);
   } catch (err) {
 
     if (/verify your email/i.test(String(err.message || ''))) showResend();
@@ -260,7 +260,7 @@ document.getElementById('form-register').addEventListener('submit', async (event
       return;
     }
 
-    finish(data.token, data.user);
+    finish(data.token, data.user, data.refreshToken);
   } catch (err) {
 
     showError('register-error', err.message || 'Registration failed. Please try again.');

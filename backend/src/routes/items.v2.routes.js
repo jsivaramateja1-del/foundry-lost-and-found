@@ -4,7 +4,7 @@ const users = require('../repositories/users');
 const items = require('../repositories/items');
 const { protect, ADMIN_ROLES } = require('../middleware/auth.v2');
 
-const { itemIpLimit, itemAccountLimit } = require('../middleware/rateLimit');
+const { itemIpLimit, itemAccountLimit, suggestIpLimit } = require('../middleware/rateLimit');
 const { optionalAuth } = require('../middleware/auth.v2');
 const { many } = require('../config/pg');
 
@@ -143,6 +143,24 @@ async function optionalViewer(req) {
     return null;
   }
 }
+
+/* Titles for the search box. Public, because the board is public and a suggestion
+   list reveals no more than the board already does. Declared before /:id so the
+   literal path is not swallowed by the parameter route. */
+router.get('/suggestions', suggestIpLimit, async (req, res, next) => {
+  try {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (q.length < 2) {
+      return res.status(400).json({ message: 'Type at least two characters.' });
+    }
+    const rows = await many(
+      `select distinct title from items
+        where title ilike $1 and status <> 'hidden'
+        order by title
+        limit 5`, ['%' + q.replace(/[%_]/g, '\\$&') + '%']);
+    res.status(200).json({ suggestions: rows.map((r) => r.title) });
+  } catch (err) { next(err); }
+});
 
 router.get('/:id', async (req, res, next) => {
   try {

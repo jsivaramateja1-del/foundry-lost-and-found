@@ -1131,3 +1131,110 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 window.FoundryOpenItem = openItem;
+
+/* ------------------------------------------------------------- suggestions
+   Title suggestions under the search box. Debounced, keyboard navigable, and
+   silent when there is nothing to offer - a "no suggestions" line under a search
+   box is noise. */
+(function () {
+  var input = document.getElementById('search');
+  if (!input) return;
+
+  var box = document.createElement('ul');
+  box.className = 'suggest';
+  box.setAttribute('role', 'listbox');
+  box.id = 'search-suggestions';
+  box.hidden = true;
+
+  var wrap = input.parentNode;
+  wrap.style.position = 'relative';
+  wrap.appendChild(box);
+
+  var items = [];
+  var active = -1;
+  var timer = null;
+  var seq = 0;
+
+  function close() {
+    box.hidden = true;
+    box.innerHTML = '';
+    items = [];
+    active = -1;
+    input.setAttribute('aria-expanded', 'false');
+  }
+
+  function paint() {
+    box.innerHTML = items.map(function (t, i) {
+      return '<li role="option" class="suggest__item' + (i === active ? ' is-active' : '') +
+        '" id="sug-' + i + '" aria-selected="' + (i === active) + '" data-i="' + i + '">' +
+        (typeof ui !== 'undefined' ? ui.esc(t) : t) + '</li>';
+    }).join('');
+    box.hidden = items.length === 0;
+    input.setAttribute('aria-expanded', String(items.length > 0));
+  }
+
+  function choose(i) {
+    var value = items[i];
+    if (value == null) return;
+    input.value = value;
+    state.q = value.trim();
+    close();
+    if (typeof applyFilters === 'function') applyFilters();
+  }
+
+  async function fetchFor(q) {
+    var mine = ++seq;
+    try {
+      var res = await api('/items/suggestions?q=' + encodeURIComponent(q));
+      if (mine !== seq) return;               // a newer keystroke has taken over
+      items = (res && res.suggestions) || [];
+      active = -1;
+      paint();
+    } catch (e) {
+      if (mine === seq) close();
+    }
+  }
+
+  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-controls', 'search-suggestions');
+  input.setAttribute('aria-expanded', 'false');
+
+  input.addEventListener('input', function () {
+    var q = input.value.trim();
+    clearTimeout(timer);
+    if (q.length < 2) { close(); return; }
+    timer = setTimeout(function () { fetchFor(q); }, 300);
+  });
+
+  input.addEventListener('keydown', function (e) {
+    if (box.hidden) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      active = (active + 1) % items.length;
+      paint();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      active = (active - 1 + items.length) % items.length;
+      paint();
+    } else if (e.key === 'Enter') {
+      if (active >= 0) { e.preventDefault(); choose(active); }
+      else close();
+    } else if (e.key === 'Escape') {
+      close();
+    }
+  });
+
+  box.addEventListener('mousedown', function (e) {
+    var li = e.target.closest('.suggest__item');
+    if (li) { e.preventDefault(); choose(Number(li.getAttribute('data-i'))); }
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!wrap.contains(e.target)) close();
+  });
+
+  input.addEventListener('blur', function () {
+    setTimeout(close, 120);   // let a click on an item land first
+  });
+})();

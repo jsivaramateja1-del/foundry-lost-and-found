@@ -314,3 +314,17 @@ ALTER TABLE items ADD CONSTRAINT items_location_check
     'Animal Planet','Guruvayur','Mamatha','Harihar','Football Ground',
     'Cricket Nets','Volleyball Courts','Tennis Court','Basketball Court',
     'Outside Campus','Other'));
+
+-- Refresh tokens. Only the SHA-256 hash is stored, so a dump of this table
+-- cannot be replayed. Rotated on every use: the presented token is revoked and a
+-- fresh one issued, which makes a stolen token single-use and detectable.
+CREATE TABLE IF NOT EXISTS refresh_tokens (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash  TEXT NOT NULL,
+  expires_at  TIMESTAMPTZ NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  revoked_at  TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX IF NOT EXISTS refresh_tokens_hash_uniq ON refresh_tokens (token_hash);
+CREATE INDEX IF NOT EXISTS refresh_tokens_user_idx ON refresh_tokens (user_id);

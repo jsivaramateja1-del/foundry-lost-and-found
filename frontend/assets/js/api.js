@@ -34,13 +34,18 @@ const Auth = {
   get isSuperAdmin() {
     return this.user?.role === 'superadmin';
   },
-  save(token, user) {
+  get refreshToken() {
+    return localStorage.getItem('foundry.refresh') || '';
+  },
+  save(token, user, refreshToken) {
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
+    if (refreshToken) localStorage.setItem('foundry.refresh', refreshToken);
   },
   clear() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    localStorage.removeItem('foundry.refresh');
   },
 
   requireLogin(redirect = window.location.pathname) {
@@ -75,12 +80,57 @@ async function api(path, { method = 'GET', body, auth = false, signal } = {}) {
     }
   }
 
+  /* A 401 on a call that carried a token usually means the access token has
+     aged out, not that the user is signed out. Try one refresh and repeat the
+     request; if the refresh is refused the session really has ended. */
+  if (response.status === 401 && auth && Auth.refreshToken && !path.startsWith('/auth/refresh')) {
+    const renewed = await refreshSession();
+    if (renewed) {
+      headers.Authorization = `Bearer ${Auth.token}`;
+      const retry = await fetch(`${API_BASE}${path}`, {
+        method, headers, body: body ? JSON.stringify(body) : undefined
+      });
+      const retryData = await retry.json().catch(() => ({}));
+      if (retry.ok) return retryData;
+      const e2 = new Error(retryData?.message || `Request failed (${retry.status})`);
+      e2.status = retry.status;
+      throw e2;
+    }
+  }
+
   if (!response.ok) {
     const error = new Error(data?.message || `Request failed (${response.status})`);
     error.status = response.status;
     throw error;
   }
   return data;
+}
+
+/* One refresh at a time: several requests can 401 together, and they should wait
+   on the same exchange rather than spend the token more than once. */
+let refreshing = null;
+
+function refreshSession() {
+  if (refreshing) return refreshing;
+  refreshing = (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: Auth.refreshToken })
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (!data.token || !data.refreshToken) return false;
+      Auth.save(data.token, data.user || Auth.user, data.refreshToken);
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
 }
 
 const ui = {
