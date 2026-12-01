@@ -50,8 +50,8 @@
       row("Role", u.role) +
       row("Joined", when(u.createdAt));
     document.getElementById("profile-points").innerHTML =
-      row("Points", u.points == null ? "0" : u.points) +
-      row("Items returned", u.returns == null ? "0" : u.returns) +
+      row("Points", ui.num(u.points)) +
+      row("Items returned", ui.num(u.returns)) +
       row("On the leaderboard", u.leaderboardOptOut ? "No, you opted out" : "Yes");
   }).catch(function (e) { fail((e && e.message) || "Could not load your profile"); });
 

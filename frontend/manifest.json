@@ -1,0 +1,14 @@
+{
+  "name": "Foundry — Campus Lost & Found",
+  "short_name": "Foundry",
+  "description": "A shared lost-and-found board for Sai University.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4EDE0",
+  "theme_color": "#C23B22",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

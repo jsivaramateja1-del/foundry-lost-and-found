@@ -8,10 +8,22 @@
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
+  /* The meta theme-color drives the browser and status bar colour. It used to be
+     tied to the OS preference only, so choosing dark on a light-OS phone left the
+     chrome cream. */
+  function paintThemeColor(next) {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    var styles = getComputedStyle(document.documentElement);
+    var bg = styles.getPropertyValue('--ground').trim();
+    meta.setAttribute('content', bg || (next === 'dark' ? '#121110' : '#F4EDE0'));
+  }
+
   function applyTheme(next) {
     root.setAttribute("data-theme", next);
     try { localStorage.setItem("foundry.theme", next); } catch (e) {  }
     document.querySelectorAll("[data-theme-icon]").forEach(paintIcon);
+    paintThemeColor(next);
   }
 
   /* Both icons are in the markup and CSS shows the one that matches the theme.

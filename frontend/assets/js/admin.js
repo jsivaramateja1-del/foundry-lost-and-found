@@ -169,7 +169,7 @@ if (!Auth.isLoggedIn) {
                 : u.approvalNote
                   ? `<span class="form-note">${ui.esc(u.approvalNote)}</span>`
                   : '<span class="form-note">—</span>',
-              u.points,
+              ui.num(u.points),
               ui.date(u.createdAt),
               [
                 u.pendingApproval

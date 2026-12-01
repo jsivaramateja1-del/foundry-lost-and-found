@@ -52,9 +52,27 @@
     });
   }
 
+  /* Mark the link for the page you are on. Only two pages had this hardcoded, so
+     the other thirteen gave no indication of where you were. */
+  function markActiveNav() {
+    var here = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('.nav a').forEach(function (a) {
+      var href = (a.getAttribute('href') || '').split('#')[0];
+      if (!href) return;
+      if (href === here) {
+        a.classList.add('nav__link--active');
+        a.setAttribute('aria-current', 'page');
+      } else {
+        a.classList.remove('nav__link--active');
+        a.removeAttribute('aria-current');
+      }
+    });
+  }
+
   function init() {
     paint();
     startHeartbeat();
+    markActiveNav();
     wireReportButtons();
 
     /* initNotifications lives in api.js, which every page loads, but only

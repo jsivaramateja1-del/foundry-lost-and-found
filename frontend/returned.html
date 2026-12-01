@@ -17,11 +17,13 @@
   <meta name="twitter:description" content="Items that have already found their way back to their owner." />
   <meta name="twitter:image" content="https://foundry-lost-and-found.onrender.com/og-image.svg" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <script src="assets/js/theme-init.js?v=20261201C"></script>
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <script src="assets/js/theme-init.js?v=20261201D"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/foundit.css?v=20261201C" />
+  <link rel="stylesheet" href="assets/css/foundit.css?v=20261201D" />
   <meta name="theme-color" content="#F4EDE0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 </head>
@@ -88,11 +90,11 @@
       <div class="filters__row">
         <div class="field field--search">
           <label for="ret-q">Keyword</label>
-          <input class="input" id="ret-q" type="search" placeholder="Bottle, ID card, headset" />
+          <input class="input" id="ret-q" type="search" placeholder="Bottle, ID card, headset" name="q" />
         </div>
         <div class="field">
           <label for="ret-type">Type</label>
-          <select class="select" id="ret-type">
+          <select class="select" id="ret-type" name="ret-type">
             <option value="">Lost and found</option>
             <option value="lost">Lost only</option>
             <option value="found">Found only</option>
@@ -100,15 +102,15 @@
         </div>
         <div class="field">
           <label for="ret-cat">Category</label>
-          <select class="select" id="ret-cat"><option value="">All categories</option></select>
+          <select class="select" id="ret-cat" name="ret-cat"><option value="">All categories</option></select>
         </div>
         <div class="field">
           <label for="ret-loc">Location</label>
-          <select class="select" id="ret-loc"><option value="">All locations</option></select>
+          <select class="select" id="ret-loc" name="ret-loc"><option value="">All locations</option></select>
         </div>
         <div class="field">
           <label for="ret-sort">Sort</label>
-          <select class="select" id="ret-sort">
+          <select class="select" id="ret-sort" name="ret-sort">
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
           </select>
@@ -153,10 +155,10 @@
   </div>
 </footer>
 
-<script src="assets/js/api.js?v=20261201C"></script>
-<script src="assets/js/nav.js?v=20261201C"></script>
-<script src="assets/js/theme.js?v=20261201C"></script>
-<script src="assets/js/returned.js?v=20261201C"></script>
+<script src="assets/js/api.js?v=20261201D"></script>
+<script src="assets/js/nav.js?v=20261201D"></script>
+<script src="assets/js/theme.js?v=20261201D"></script>
+<script src="assets/js/returned.js?v=20261201D"></script>
 <script>
 (function () {
   var now = new Date().getFullYear();

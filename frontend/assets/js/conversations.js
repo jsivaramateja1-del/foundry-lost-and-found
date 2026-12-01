@@ -154,6 +154,9 @@
       });
 
       var list = state.withId ? data.messages : [];
+      /* Capture before the innerHTML swap, which resets scrollTop to 0. */
+      scrollState.top = thread.scrollTop;
+      scrollState.atBottom = atBottom();
       thread.innerHTML = list.length ? list.map(bubble).join('')
         : '<p class="thread__empty">No messages yet. Say hello.</p>';
       thread.querySelectorAll('[data-del]').forEach(function (b) {
@@ -168,12 +171,52 @@
           }
         });
       });
-      thread.scrollTop = thread.scrollHeight;
+      /* Was the reader at the bottom before this render, and is there anything new
+         to show them? */
+      var wasAtBottom = scrollState.primed ? scrollState.atBottom : true;
+      var previousTop = scrollState.top || 0;
+      var grew = list.length > scrollState.lastCount;
+
+      if (!scrollState.primed || wasAtBottom) {
+        thread.scrollTop = thread.scrollHeight;   // first paint, or they want the newest
+        ensureNewButton().hidden = true;
+      } else {
+        thread.scrollTop = previousTop;           // reading history: leave it alone
+        ensureNewButton().hidden = !grew;
+      }
+
+      scrollState.primed = true;
+      scrollState.lastCount = list.length;
       document.getElementById('cv-claim-wrap').hidden = data.isReporter;
       pageError('');
     } catch (err) {
       pageError((err && err.message) || 'Could not open this conversation.');
     }
+  }
+
+  /* Scroll behaviour across polls. The thread used to jump to the bottom on every
+     tick, so a poll landing while you were reading history threw you back down.
+     Now the position is only moved when you were already at the bottom. */
+  var scrollState = { lastCount: 0, primed: false };
+  var newBtn = null;
+
+  function ensureNewButton() {
+    if (newBtn) return newBtn;
+    newBtn = document.createElement('button');
+    newBtn.type = 'button';
+    newBtn.className = 'thread__new';
+    newBtn.textContent = 'New messages \u2193';
+    newBtn.hidden = true;
+    newBtn.addEventListener('click', function () {
+      thread.scrollTop = thread.scrollHeight;
+      newBtn.hidden = true;
+    });
+    if (thread.parentNode) thread.parentNode.appendChild(newBtn);
+    return newBtn;
+  }
+
+  function atBottom() {
+    return thread.scrollTop + thread.clientHeight >= thread.scrollHeight - 50;
   }
 
   var lastPing = 0;

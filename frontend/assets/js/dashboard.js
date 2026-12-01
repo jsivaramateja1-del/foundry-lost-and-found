@@ -34,7 +34,7 @@ if (!Auth.isLoggedIn) {
 
       Object.entries(data.stats).forEach(([key, value]) => {
         const node = document.querySelector(`[data-metric="${key}"]`);
-        if (node) node.textContent = value;
+        if (node) node.textContent = ui.num(value);
       });
 
       const summary = document.getElementById('impact-summary');

@@ -17,13 +17,15 @@
   <meta name="twitter:description" content="Your listings, your claims, your points, and the handover codes you need." />
   <meta name="twitter:image" content="https://foundry-lost-and-found.onrender.com/og-image.svg" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
 
 
-  <script src="assets/js/theme-init.js?v=20261201C"></script>
+  <script src="assets/js/theme-init.js?v=20261201D"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/foundit.css?v=20261201C" />
+  <link rel="stylesheet" href="assets/css/foundit.css?v=20261201D" />
   <meta name="theme-color" content="#F4EDE0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 </head>
@@ -101,7 +103,7 @@
           <button type="button" class="btn btn--ghost" data-leaderboard-period="all" aria-pressed="true">All time</button>
         </div>
         <label class="form-note" style="display:flex;align-items:center;gap:.5rem;">
-          <input type="checkbox" id="leaderboard-visible" />
+          <input type="checkbox" id="leaderboard-visible" name="leaderboard-visible">
           Show my name on the leaderboard
         </label>
       </div>
@@ -167,7 +169,7 @@
         <div class="field">
           <label for="handover-code">Six-digit code</label>
           <input class="input" id="handover-code" inputmode="numeric" maxlength="6"
-                 autocomplete="one-time-code" placeholder="000000" required>
+                 autocomplete="one-time-code" placeholder="000000" required name="handover-code">
         </div>
         <div class="modal__actions">
           <button class="btn btn--solid" type="submit" id="handover-submit">Confirm handover</button>
@@ -192,7 +194,7 @@
 
         <div class="field">
           <label for="ef-type">Is it lost or found?</label>
-          <select class="select" id="ef-type">
+          <select class="select" id="ef-type" name="ef-type">
             <option value="lost">I lost this item</option>
             <option value="found">I found this item</option>
           </select>
@@ -200,47 +202,47 @@
 
         <div class="field">
           <label for="ef-title">Item name</label>
-          <input class="input" id="ef-title" maxlength="120" required />
+          <input class="input" id="ef-title" maxlength="120" required name="title" />
         </div>
 
         <div class="two">
           <div class="field">
             <label for="ef-category">Category</label>
-            <select class="select" id="ef-category"></select>
+            <select class="select" id="ef-category" name="category"></select>
           </div>
           <div class="field">
             <label for="ef-subcategory">Subcategory</label>
-            <select class="select" id="ef-subcategory"></select>
+            <select class="select" id="ef-subcategory" name="subcategory"></select>
           </div>
           <div class="field">
             <label for="ef-location">Campus location</label>
-            <select class="select" id="ef-location"></select>
+            <select class="select" id="ef-location" name="location"></select>
           </div>
         </div>
 
         <div class="two">
           <div class="field" id="ef-custom-category-field" hidden>
             <label for="ef-custom-category">Describe the category</label>
-            <input class="input" id="ef-custom-category" maxlength="60" />
+            <input class="input" id="ef-custom-category" maxlength="60" name="ef-custom-category">
           </div>
           <div class="field" id="ef-custom-location-field" hidden>
             <label for="ef-custom-location">Describe the location</label>
-            <input class="input" id="ef-custom-location" maxlength="60" />
+            <input class="input" id="ef-custom-location" maxlength="60" name="ef-custom-location">
           </div>
           <div class="field">
             <label for="ef-date">Date</label>
-            <input class="input" type="date" id="ef-date" required />
+            <input class="input" type="date" id="ef-date" required name="date" />
           </div>
         </div>
 
         <div class="field">
           <label for="ef-description">Description</label>
-          <textarea class="textarea" id="ef-description" maxlength="1000" required></textarea>
+          <textarea class="textarea" id="ef-description" maxlength="1000" required name="description"></textarea>
         </div>
 
         <div class="field">
           <label for="ef-status">Status</label>
-          <select class="select" id="ef-status">
+          <select class="select" id="ef-status" name="ef-status">
             <option value="open">Open</option>
           </select>
           <p class="form-note" style="margin:.4rem 0 0;">
@@ -256,9 +258,9 @@
     </div>
   </div>
 
-  <script src="assets/js/api.js?v=20261201C"></script>
-<script src="assets/js/theme.js?v=20261201C"></script>
-  <script src="assets/js/dashboard.js?v=20261201C"></script>
+  <script src="assets/js/api.js?v=20261201D"></script>
+<script src="assets/js/theme.js?v=20261201D"></script>
+  <script src="assets/js/dashboard.js?v=20261201D"></script>
 <script>
 (function () {
   var now = new Date().getFullYear();

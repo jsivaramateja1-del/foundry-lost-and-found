@@ -7,6 +7,9 @@ const app = express();
 
 app.set('trust proxy', 1);
 
+/* The stylesheet alone is 83 KB unminified and gzips to about 17 KB. */
+app.use(require('compression')());
+
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   // Nothing should be told where a visitor came from. Defence in depth: the
@@ -214,7 +217,16 @@ mount('/api/reports', misc.reports);
 mount('/api/admin', misc.admin);
 
 const frontendDir = path.join(__dirname, '..', '..', 'frontend');
-app.use(express.static(frontendDir));
+app.use(express.static(frontendDir, {
+  maxAge: '7d',
+  etag: true,
+  lastModified: true,
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.html') || filePath.endsWith('manifest.json')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
 
 /* Printed once at boot so a wrong resolution is obvious immediately rather than
    only when someone opens a missing page. */

@@ -143,21 +143,49 @@ function refreshSession() {
 
 const ui = {
 
-  toast(message) {
-    let el = document.querySelector('.toast');
-    if (!el) {
-      el = document.createElement('div');
-      el.className = 'toast';
-      el.setAttribute('role', 'status');
-      el.setAttribute('aria-live', 'polite');
-      document.body.appendChild(el);
+  /* Toasts stack. Each call makes its own element in a fixed container, so a
+     second message no longer overwrites the first. Errors are assertive, the rest
+     are polite; each carries its own dismiss button and fades itself out. */
+  toast(message, type) {
+    let container = document.getElementById('toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'toast-container';
+      container.setAttribute('aria-live', 'polite');
+      container.setAttribute('aria-atomic', 'false');
+      document.body.appendChild(container);
     }
-    el.textContent = message;
-    el.dataset.show = 'true';
-    clearTimeout(el._timer);
-    el._timer = setTimeout(() => {
-      el.dataset.show = 'false';
-    }, 3200);
+
+    const kind = type || 'info';
+    const el = document.createElement('div');
+    el.className = `toast toast--${kind}`;
+    el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    el.innerHTML = `<span class="toast__message"></span>
+      <button class="toast__close" type="button" aria-label="Dismiss">&times;</button>`;
+    el.querySelector('.toast__message').textContent = String(message == null ? '' : message);
+
+    /* Three at a time; a fourth pushes the oldest out rather than piling up. */
+    while (container.children.length >= 3) container.firstElementChild.remove();
+    container.appendChild(el);
+
+    const kill = () => {
+      el.classList.add('toast--out');
+      el.addEventListener('animationend', () => el.remove(), { once: true });
+      setTimeout(() => el.remove(), 400);   // in case the animation never fires
+    };
+    const timer = setTimeout(kill, kind === 'error' ? 6000 : 4000);
+    el.querySelector('.toast__close').addEventListener('click', () => {
+      clearTimeout(timer);
+      kill();
+    });
+  },
+
+
+  /* Thousands separators, and never NaN or undefined on screen. */
+  num(value) {
+    const n = Number(value);
+    if (value === null || value === undefined || !Number.isFinite(n)) return '0';
+    return n.toLocaleString('en-IN');
   },
 
   date(value) {

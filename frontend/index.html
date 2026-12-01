@@ -17,12 +17,14 @@
   <meta name="twitter:description" content="Report a lost item or claim a found one. A shared lost-and-found board for Sai University." />
   <meta name="twitter:image" content="https://foundry-lost-and-found.onrender.com/og-image.svg" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
   <meta name="description" content="A shared space for Sai University students to report lost belongings, browse found items and coordinate safe returns." />
-  <script src="assets/js/theme-init.js?v=20261201C"></script>
+  <script src="assets/js/theme-init.js?v=20261201D"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/foundit.css?v=20261201C" />
+  <link rel="stylesheet" href="assets/css/foundit.css?v=20261201D" />
   <meta name="theme-color" content="#F4EDE0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 </head>
@@ -216,11 +218,11 @@
         <div class="wrap filters__row">
           <div class="field field--search">
             <label for="search">Keyword</label>
-            <input class="input" type="search" id="search" placeholder="Bottle, ID card, backpack…" autocomplete="off" />
+            <input class="input" type="search" id="search" placeholder="Bottle, ID card, backpack…" autocomplete="off" name="q" />
           </div>
           <div class="field">
             <label for="filter-type">Type</label>
-            <select class="select" id="filter-type">
+            <select class="select" id="filter-type" name="filter-type">
               <option value="all">Lost &amp; found</option>
               <option value="lost">Lost only</option>
               <option value="found">Found only</option>
@@ -228,7 +230,7 @@
           </div>
           <div class="field">
             <label for="filter-status">Status</label>
-            <select class="select" id="filter-status">
+            <select class="select" id="filter-status" name="filter-status">
               <option value="all">Any status</option>
               <option value="open">Open</option>
               <option value="claimed">Claimed</option>
@@ -237,27 +239,27 @@
           </div>
           <div class="field">
             <label for="filter-category">Category</label>
-            <select class="select" id="filter-category"><option value="all">All categories</option></select>
+            <select class="select" id="filter-category" name="filter-category"><option value="all">All categories</option></select>
           </div>
           <div class="field">
             <label for="filter-subcategory">Subcategory</label>
-            <select class="select" id="filter-subcategory"><option value="all">All subcategories</option></select>
+            <select class="select" id="filter-subcategory" name="filter-subcategory"><option value="all">All subcategories</option></select>
           </div>
           <div class="field">
             <label for="filter-location">Location</label>
-            <select class="select" id="filter-location"><option value="all">All locations</option></select>
+            <select class="select" id="filter-location" name="filter-location"><option value="all">All locations</option></select>
           </div>
           <div class="field">
             <label for="filter-from">Lost / found after</label>
-            <input class="input" type="date" id="filter-from" />
+            <input class="input" type="date" id="filter-from" name="filter-from">
           </div>
           <div class="field">
             <label for="filter-to">Lost / found before</label>
-            <input class="input" type="date" id="filter-to" />
+            <input class="input" type="date" id="filter-to" name="filter-to">
           </div>
           <div class="field">
             <label for="filter-sort">Sort</label>
-            <select class="select" id="filter-sort">
+            <select class="select" id="filter-sort" name="filter-sort">
               <option value="newest">Newest first</option>
               <option value="oldest">Oldest first</option>
               <option value="title">Title A–Z</option>
@@ -387,7 +389,7 @@
       <form id="thread-form" class="thread__form">
         <label class="visually-hidden" for="thread-body">Your message</label>
         <textarea id="thread-body" class="textarea" rows="2" maxlength="1000"
-                  placeholder="Write a message…" required></textarea>
+                  placeholder="Write a message…" required name="thread-body"></textarea>
         <button type="submit" class="btn btn--solid" id="thread-send">Send</button>
       </form>
     </div>
@@ -416,7 +418,7 @@
       <div class="modal__compose" id="message-compose" hidden>
         <label class="field__label" for="message-first">Message the person who posted this</label>
         <textarea id="message-first" rows="3" maxlength="1000"
-                  placeholder="Say who you are and why you are writing"></textarea>
+                  placeholder="Say who you are and why you are writing" name="message-first"></textarea>
         <div class="modal__actions">
           <button class="btn btn--solid" id="btn-message-send" type="button">Send message</button>
           <button class="btn" id="btn-message-cancel" type="button">Cancel</button>
@@ -437,7 +439,7 @@
           <div class="form-success" id="report-item-success" role="status"></div>
           <div class="field">
             <label for="ri-reason">Why are you reporting it?</label>
-            <select class="select" id="ri-reason">
+            <select class="select" id="ri-reason" name="ri-reason">
               <option value="spam">Spam or advertising</option>
               <option value="inappropriate">Inappropriate content</option>
               <option value="suspicious">Looks suspicious or fake</option>
@@ -447,7 +449,7 @@
           </div>
           <div class="field">
             <label for="ri-details">Anything else (optional)</label>
-            <textarea class="textarea" id="ri-details" maxlength="500" placeholder="A sentence is enough."></textarea>
+            <textarea class="textarea" id="ri-details" maxlength="500" placeholder="A sentence is enough." name="ri-details"></textarea>
           </div>
           <div>
             <button type="submit" class="btn btn--solid" id="ri-submit">Send report</button>
@@ -577,7 +579,7 @@
         <div class="field">
           <label for="cf-message">A detail only the owner would know</label>
           <textarea class="textarea" id="cf-message" required maxlength="500"
-            placeholder="It has a dent on the base and a sticker inside the lid."></textarea>
+            placeholder="It has a dent on the base and a sticker inside the lid." name="cf-message"></textarea>
         </div>
         <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
           <button type="submit" class="btn btn--solid" id="cf-submit">Send claim</button>
@@ -587,10 +589,10 @@
     </div>
   </div>
 
-  <script src="assets/js/api.js?v=20261201C"></script>
-<script src="assets/js/theme.js?v=20261201C"></script>
-  <script src="assets/js/app.js?v=20261201C"></script>
-  <script src="assets/js/plan.js?v=20261201C"></script>
+  <script src="assets/js/api.js?v=20261201D"></script>
+<script src="assets/js/theme.js?v=20261201D"></script>
+  <script src="assets/js/app.js?v=20261201D"></script>
+  <script src="assets/js/plan.js?v=20261201D"></script>
 <script>
 (function () {
   var now = new Date().getFullYear();
