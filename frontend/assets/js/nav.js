@@ -18,48 +18,7 @@
     var who = document.getElementById('who');
     if (who) who.textContent = (inAuth && user) ? user.name : '';
 
-    buildMenu(inAuth, user, isStaff);
-  }
-
-  /* The name, Admin and Log out left the header row so it stops overflowing on a
-     tablet. They live at the top and bottom of the menu instead, rebuilt whenever
-     the signed-in state changes. */
-  function buildMenu(inAuth, user, isStaff) {
-    var nav = document.getElementById('primary-nav');
-    if (!nav) return;
-
-    nav.querySelectorAll('[data-menu-added]').forEach(function (el) { el.remove(); });
-
-    if (inAuth && user) {
-      var greet = document.createElement('div');
-      greet.className = 'nav__greeting';
-      greet.setAttribute('data-menu-added', '1');
-      greet.innerHTML = 'Signed in<strong></strong>';
-      greet.querySelector('strong').textContent = user.name || '';
-      nav.insertBefore(greet, nav.firstChild);
-    }
-
-    if (isStaff) {
-      var admin = document.createElement('a');
-      admin.href = 'admin.html';
-      admin.textContent = 'Admin';
-      admin.setAttribute('data-menu-added', '1');
-      nav.appendChild(admin);
-    }
-
-    if (inAuth) {
-      var out = document.createElement('button');
-      out.type = 'button';
-      out.className = 'nav__logout';
-      out.textContent = 'Log out';
-      out.setAttribute('data-menu-added', '1');
-      out.addEventListener('click', function () {
-        var A = auth();
-        if (A && A.logoutAndGo) A.logoutAndGo('index.html');
-        else window.location.href = 'index.html';
-      });
-      nav.appendChild(out);
-    }
+    if (ui && ui.buildMenu) ui.buildMenu();
   }
 
   function startHeartbeat() {

@@ -2580,3 +2580,22 @@ html.theme-changing .btn {
   text-align: left;
   cursor: pointer;
 }
+
+.nav__report,
+.nav__login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav__report { background: var(--primary); color: var(--primary-ink); }
+.nav__login { background: var(--surface); color: var(--ink); }

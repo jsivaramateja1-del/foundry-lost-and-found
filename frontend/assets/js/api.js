@@ -451,6 +451,77 @@ document.addEventListener('error', function (e) {
   el.removeAttribute('src');
 }, true);
 
+/* ------------------------------------------------------------------ nav menu
+   Below 1024px the primary links and the account items move into the menu, and
+   below 768px the header keeps only the logo, the theme toggle and Menu. This
+   builds that menu, so it has to live in a file every page loads: the board and
+   the dashboard use app.js for their auth state and never loaded nav.js, so
+   building it there left the most important pages without a menu. */
+ui.buildMenu = function buildMenu() {
+  var nav = document.getElementById('primary-nav');
+  if (!nav) return;
+
+  nav.querySelectorAll('[data-menu-added]').forEach(function (el) { el.remove(); });
+
+  var A = (typeof Auth !== 'undefined') ? Auth : null;
+  var inAuth = !!(A && A.isLoggedIn);
+  var user = (A && A.user) || null;
+  var isStaff = !!(user && ['moderator', 'admin', 'superadmin'].indexOf(user.role) !== -1);
+
+  function add(el) { el.setAttribute('data-menu-added', '1'); nav.appendChild(el); return el; }
+
+  if (inAuth && user) {
+    var greet = document.createElement('div');
+    greet.className = 'nav__greeting';
+    greet.innerHTML = 'Signed in<strong></strong>';
+    greet.querySelector('strong').textContent = user.name || '';
+    greet.setAttribute('data-menu-added', '1');
+    nav.insertBefore(greet, nav.firstChild);
+  }
+
+  var report = document.createElement('button');
+  report.type = 'button';
+  report.className = 'nav__report';
+  report.textContent = 'Report an item';
+  report.addEventListener('click', function () {
+    var trigger = document.querySelector('[data-open-report]');
+    if (trigger) { trigger.click(); return; }
+    window.location.href = 'index.html?report=1';
+  });
+  add(report);
+
+  if (!inAuth) {
+    var login = document.createElement('a');
+    login.href = 'auth.html';
+    login.textContent = 'Log in';
+    login.className = 'nav__login';
+    add(login);
+  }
+
+  if (isStaff) {
+    var admin = document.createElement('a');
+    admin.href = 'admin.html';
+    admin.textContent = 'Admin';
+    add(admin);
+  }
+
+  if (inAuth) {
+    var out = document.createElement('button');
+    out.type = 'button';
+    out.className = 'nav__logout';
+    out.textContent = 'Log out';
+    out.addEventListener('click', function () {
+      if (A && A.logoutAndGo) A.logoutAndGo('index.html');
+      else window.location.href = 'index.html';
+    });
+    add(out);
+  }
+};
+
+document.addEventListener('DOMContentLoaded', function () {
+  if (ui && ui.buildMenu) ui.buildMenu();
+});
+
 /* ---------------------------------------------------------- global safety net
    Without this a script error leaves the page half-rendered with nothing said.
    Expected failures (401, 404, validation) are already handled where they happen
