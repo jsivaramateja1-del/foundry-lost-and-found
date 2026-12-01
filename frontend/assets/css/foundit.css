@@ -18,7 +18,7 @@
 
   --hand:"Fraunces",Georgia,serif;
 
-  --t-xs:11px;
+  --t-xs:12px;
   --t-sm:12.5px;
   --t-base:14px;
   --t-md:16px;
@@ -1179,7 +1179,7 @@ html { scroll-padding-top:84px; }
   .slot__cell { transition: none !important; }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {   /* matches where .menu-toggle appears */
 
   .site-header { position: relative; }
   .site-header__inner {
@@ -2175,6 +2175,8 @@ html.theme-changing .btn {
 .suggest__item:hover,
 .suggest__item.is-active {
   background: var(--sunken);
+}
+
 /* Printing a listing or a handover code should give the content, not the chrome. */
 @media print {
   .site-header,
@@ -2251,4 +2253,60 @@ html.theme-changing .btn {
   min-height: 34px;
   padding: 0 12px;
   font-size: var(--t-sm);
+}
+
+/* iOS Safari zooms the whole page when a field it focuses has a font size below
+   16px, and does not zoom back out afterwards. The design's 14px body size is
+   kept, but fields are raised to 16px on phone widths so tapping one does not
+   throw the layout off screen. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea,
+  .input,
+  .select {
+    font-size: 16px;
+  }
+}
+
+/* The close button sat inside the scrolling panel, so on a long item detail it
+   scrolled out of reach and the only exit left was the backdrop. */
+.modal__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+}
+
+/* vh measures the large viewport on iOS Safari, so a 92vh panel is taller than
+   what is visible and its bottom sits under the browser toolbar. dvh tracks the
+   visible area. The vh line stays above as a fallback for older engines. */
+.modal__panel {
+  max-height: 88vh;
+  max-height: 88dvh;
+}
+@media (max-width: 760px) {
+  .modal__panel {
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+}
+
+/* Toasts and the sticky header must clear the home indicator and the notch. */
+.toast {
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: calc(20px + env(safe-area-inset-left, 0px));
+}
+
+/* Table row actions were 30px tall: the smallest tap target in the app. */
+.table .btn--sm {
+  min-height: 44px;
+}
+
+/* A tapped card stayed lifted on touch, because the hover state has no way to
+   clear. Visual hovers are gated to devices that can actually hover. */
+@media (hover: none) {
+  .card:hover { transform: none; }
+  .card:hover .card__media img { transform: none; }
+  .chip:hover { background: inherit; }
 }

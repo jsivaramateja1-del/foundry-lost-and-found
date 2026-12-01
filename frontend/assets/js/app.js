@@ -454,6 +454,10 @@ function closeModal(modal) {
   if (!modal) return;
   modal.dataset.open = 'false';
   document.body.style.overflow = '';
+  /* The five-second thread poll was only stopped by the close buttons, so closing
+     with the backdrop or Escape left it running for the rest of the session,
+     quietly requesting the thread every five seconds. */
+  if (typeof stopThreadPolling === 'function') stopThreadPolling();
   if (modal._trapHandler) {
     modal.removeEventListener('keydown', modal._trapHandler);
     modal._trapHandler = null;

@@ -379,7 +379,7 @@
   }
 
   function refresh() {
-    submit.disabled = !(password.value && confirmField.value === 'DELETE');
+    submit.disabled = !(password.value && confirmField.value.trim().toUpperCase() === 'DELETE');
   }
 
   openBtn.addEventListener('click', open);
