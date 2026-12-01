@@ -1183,7 +1183,8 @@ html { scroll-padding-top:84px; }
     row-gap: .5rem;
     column-gap: .4rem;
   }
-  .site-header__inner .logo { flex: 1 1 auto; min-width: 0; }
+  .site-header__inner .logo { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+  .site-header__inner .logo span { overflow: hidden; text-overflow: ellipsis; }
 
   .site-header .header-actions { display: flex; position: static; gap: 0; }
   .site-header .nav { display: none; }
@@ -2258,7 +2259,7 @@ html.theme-changing .btn {
    16px, and does not zoom back out afterwards. The design's 14px body size is
    kept, but fields are raised to 16px on phone widths so tapping one does not
    throw the layout off screen. */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   input,
   select,
   textarea,
