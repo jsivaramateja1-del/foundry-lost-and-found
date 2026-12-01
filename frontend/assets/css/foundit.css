@@ -2545,7 +2545,7 @@ html.theme-changing .btn {
 }
 
 /* Below 768px the row is the logo and two controls. */
-@media (max-width: 767px) {
+@media (max-width: 899px) {   /* same width as the rest of the compact header */
   .site-header .header-actions [data-auth-only]:not(.notifications),
   .site-header .header-actions .notifications,
   .site-header .header-actions [data-guest-only] { display: none !important; }
