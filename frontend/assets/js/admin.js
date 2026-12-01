@@ -252,7 +252,15 @@ if (!Auth.isLoggedIn) {
       } catch (err) {
 
         if (!Auth.isLoggedIn) return;
-        if (err.status === 401 || err.status === 403) {
+        if (err.status === 401) {
+          /* An expired token is not a refusal. Saying "the server refused" when
+             the session simply lapsed sends the reader looking for a role
+             problem that does not exist. */
+          try { Auth.clear(); } catch {  }
+          document.getElementById('admin-content').hidden = true;
+          document.getElementById('guard').innerHTML = 'Your session has expired. '
+            + '<a href="auth.html?next=admin.html" style="color:var(--accent)">Log in again</a>.';
+        } else if (err.status === 403) {
           document.getElementById('admin-content').hidden = true;
           showGuard('refused');
         } else {

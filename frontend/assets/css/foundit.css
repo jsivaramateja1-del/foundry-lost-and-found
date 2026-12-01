@@ -2508,8 +2508,11 @@ html.theme-changing .btn {
    greeting inside the menu now. Admin and Log out move into the menu below
    1024px so the row never overflows into a second line. */
 
-/* The name never belongs in the header row. */
-.site-header .who { display: none; }
+/* The name never belongs in the header row. Targeted by id, not class: pages
+   disagree on the class - profile uses .who, admin uses .form-note - so a
+   class selector missed some of them and the name stayed in the row, pushing the
+   Menu button onto a second line. */
+.site-header #who { display: none; }
 
 @media (max-width: 1199px) {
   /* Primary links live in the menu. */
