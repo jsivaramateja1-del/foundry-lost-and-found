@@ -2507,7 +2507,7 @@ html.theme-changing .btn {
 /* The name never belongs in the header row. */
 .site-header .who { display: none; }
 
-@media (max-width: 1023px) {
+@media (max-width: 1199px) {
   /* Primary links live in the menu. */
   .site-header .nav {
     display: none;
@@ -2599,3 +2599,21 @@ html.theme-changing .btn {
 }
 .nav__report { background: var(--primary); color: var(--primary-ink); }
 .nav__login { background: var(--surface); color: var(--ink); }
+
+/* The items added for the menu - the greeting, Report an item, Log in, Admin and
+   Log out - were appended into #primary-nav, which is a visible inline nav above
+   1024px. That put a second Report an item and a second Log in in the header row,
+   and rendered the greeting as a block beside the logo. They belong to the menu
+   only, so they are hidden whenever the nav is not a menu. */
+.site-header .nav [data-menu-added] {
+  display: none;
+}
+@media (max-width: 1199px) {
+  .site-header .nav[data-menu-open] [data-menu-added],
+  .site-header__inner[data-nav-open="true"] .nav [data-menu-added] {
+    display: flex;
+  }
+  .site-header .nav__greeting[data-menu-added] {
+    display: block;
+  }
+}
