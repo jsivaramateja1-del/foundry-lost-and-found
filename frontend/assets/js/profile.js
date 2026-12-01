@@ -32,10 +32,14 @@
       else { av.textContent = (u.name || "?").trim().charAt(0).toUpperCase(); }
     }
     document.getElementById("profile-fields").innerHTML =
-      '<div class="detail-row" id="name-row">' +
-        '<span class="detail-row__k">Name</span>' +
-        '<span class="detail-row__v"><span id="name-value">' + esc(u.name || '') + '</span>' +
-        ' <button class="btn btn--ghost btn--sm" type="button" id="name-edit" aria-label="Edit your name">Edit</button></span>' +
+      /* A stacked field, not the two-column detail row: with a label, a value and
+         a button in a space-between row they collided on a phone. */
+      '<div class="profile-field" id="name-row">' +
+        '<span class="profile-field__label">Name</span>' +
+        '<span class="profile-field__value">' +
+          '<span class="profile-field__text" id="name-value">' + esc(u.name || '') + '</span>' +
+          '<button class="btn btn--ghost profile-field__edit" type="button" id="name-edit" aria-label="Edit your name">Edit</button>' +
+        '</span>' +
       '</div>' +
       '<div class="field" id="name-editor" hidden>' +
         '<label for="name-input">Your name</label>' +

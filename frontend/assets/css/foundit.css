@@ -1196,7 +1196,10 @@ html { scroll-padding-top:84px; }
   .site-header .header-actions > .theme-toggle,
   .site-header .header-actions > .menu-toggle { display: inline-flex; }
   .site-header .header-actions #who {
-    display: block; order: -1; flex: 1 0 100%; text-align: right;
+    /* Hidden: the name is shown inside the menu instead. This rule carries an id,
+       so it outranked the generic hide above and left the name squeezed into the
+       header between the theme and Menu buttons, showing only its last letters. */
+    display: none; order: -1; flex: 1 0 100%; text-align: right;
     font-size: var(--t-xs); margin: 0 0 2px; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis;
   }
@@ -2430,4 +2433,60 @@ html.theme-changing .btn {
 }
 .offline-banner[hidden] {
   display: none;
+}
+
+/* A profile field with a label, a value and an action. The detail-row grid put
+   all three on one line, so on a phone the name and the Edit button collided. */
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.profile-field__label {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.profile-field__value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.profile-field__text {
+  font-size: var(--t-md);
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.profile-field__edit {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: var(--t-sm);
+}
+@media (max-width: 600px) {
+  .profile-field__value { align-items: flex-start; }
+  .profile-field__edit { margin-left: auto; }
+}
+
+/* A long value in a two-column detail row used to squeeze the label to nothing.
+   Below 480px the row stacks instead, so a long email stays readable. */
+@media (max-width: 480px) {
+  .detail-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .detail-row__v {
+    text-align: left;
+    font-weight: 600;
+  }
 }
