@@ -1183,7 +1183,7 @@ html { scroll-padding-top:84px; }
     row-gap: .5rem;
     column-gap: .4rem;
   }
-  .site-header__inner .logo { flex: 1 1 auto; min-width: 0; padding-right: 104px; }
+  .site-header__inner .logo { flex: 1 1 auto; min-width: 0; }
 
   .site-header .header-actions { display: flex; position: static; gap: 0; }
   .site-header .nav { display: none; }
@@ -1358,7 +1358,7 @@ a.link-underline:focus-visible { background-size: 100% 1px; }
   .btn, .btn--sm, .link-button, .auth-tab { min-height: 44px; }
   .btn--sm { padding-top: .6rem; padding-bottom: .6rem; }
 
-  .logo { display: inline-flex; align-items: center; min-height: 44px; }
+  .logo { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 44px; }
 
   .skip-link:focus { min-height: 44px; display: inline-flex; align-items: center; }
 
@@ -1424,8 +1424,10 @@ input[type="checkbox"] { width: 24px; height: 24px; min-width: 24px; }
 }
 
 @media (max-width: 420px) {
-  .site-header__inner .logo span { display: none; }
-  .site-header__inner .logo { padding-right: 100px; }
+  /* The subtitle used to be hidden here because it collided with the wordmark.
+     It stacks under it now, so it stays. */
+  .site-header__inner .logo span { display: block; font-size: 10px; letter-spacing: .1em; }
+  .site-header__inner .logo { min-width: 0; }
 }
 
 .hero__aside { position: relative; }
@@ -2489,4 +2491,92 @@ html.theme-changing .btn {
     text-align: left;
     font-weight: 600;
   }
+}
+
+/* ---------------------------------------------------------------- nav structure
+   Three breakpoints, one row each.
+
+   Above 1024px: logo, primary links left; account actions right.
+   768-1023px:   logo left; Dashboard, Profile, Alerts, Report, theme, Menu right.
+   Under 768px:  logo; theme and Menu only.
+
+   The name was a nav button taking a slot in the row at every width; it is a
+   greeting inside the menu now. Admin and Log out move into the menu below
+   1024px so the row never overflows into a second line. */
+
+/* The name never belongs in the header row. */
+.site-header .who { display: none; }
+
+@media (max-width: 1023px) {
+  /* Primary links live in the menu. */
+  .site-header .nav {
+    display: none;
+    order: 10;
+    flex: 1 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
+    padding: 6px 0 10px;
+    border-top: 2px solid var(--line);
+  }
+  .site-header__inner[data-nav-open="true"] .nav { display: flex; }
+  .site-header .nav a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .site-header .nav a:last-child { border-bottom: 0; }
+
+  /* Menu carries the account items, so they leave the row. */
+  .site-header .header-actions [data-admin-only],
+  .site-header .header-actions #header-logout { display: none !important; }
+
+  .menu-toggle { display: inline-flex; }
+}
+
+/* Below 768px the row is the logo and two controls. */
+@media (max-width: 767px) {
+  .site-header .header-actions [data-auth-only]:not(.notifications),
+  .site-header .header-actions .notifications,
+  .site-header .header-actions [data-guest-only] { display: none !important; }
+  .site-header .header-actions .btn--solid { display: none !important; }
+}
+
+/* A greeting at the top of the menu, so the account still has a name on it. */
+.nav__greeting {
+  padding: 10px 4px 8px;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: 2px solid var(--line);
+  margin-bottom: 4px;
+}
+.nav__greeting strong {
+  display: block;
+  font-family: var(--sans);
+  font-size: var(--t-base);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.nav__logout {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  color: var(--danger);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
 }
