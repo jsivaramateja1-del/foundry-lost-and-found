@@ -453,6 +453,27 @@ router.patch('/password', protect, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+/* Changing your own display name. The length rule matches the column's own
+   constraint, and markup is refused rather than escaped: a name is not a field
+   that should ever contain it, and silently stripping would hide the attempt. */
+router.patch('/me', protect, async (req, res, next) => {
+  try {
+    const raw = typeof req.body.name === 'string' ? req.body.name : '';
+    const name = raw.trim().replace(/\s+/g, ' ');
+
+    if (!name) return res.status(400).json({ message: 'Please enter your name.' });
+    if (name.length < 2) return res.status(400).json({ message: 'Your name needs at least two characters.' });
+    if (name.length > 50) return res.status(400).json({ message: 'Your name cannot be longer than 50 characters.' });
+    if (/<[^>]*>/.test(raw)) {
+      return res.status(400).json({ message: 'Your name cannot contain HTML.' });
+    }
+
+    const updated = await users.setName(req.user.id, name);
+    if (!updated) return res.status(404).json({ message: 'Account not found' });
+    res.status(200).json({ message: 'Your name has been updated.', user: publicUser(updated) });
+  } catch (err) { next(err); }
+});
+
 /* Deleting an account anonymises it. The password must be supplied again so a
    borrowed session cannot destroy an account, and the row is kept so the other
    party to a handover still has their record. */

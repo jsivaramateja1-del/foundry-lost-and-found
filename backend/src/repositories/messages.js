@@ -202,12 +202,27 @@ async function presenceOf(userId) {
 module.exports.touchPresence = touchPresence;
 module.exports.presenceOf = presenceOf;
 
+/* A thread also shows the claim the claimant wrote, synthesised into the list
+   with the claim's own id. Deleting one of those looked in the messages table,
+   found nothing, and answered 404 - so a claimant could never remove their own
+   claim text.
+   The claim itself is kept, because it is the record the poster reviews and, once
+   approved, the thing the handover hangs off. Only the text is cleared, and only
+   while the claim is still pending. */
 async function removeOwn(messageId, userId) {
   const row = await one(
     'delete from messages where id = $1 and sender_id = $2 returning id',
     [messageId, userId]
   );
-  return !!row;
+  if (row) return true;
+
+  const cleared = await one(
+    `update claims set message = '', updated_at = now()
+      where id = $1 and claimant = $2 and status = 'pending'
+      returning id`,
+    [messageId, userId]
+  );
+  return !!cleared;
 }
 
 module.exports.removeOwn = removeOwn;

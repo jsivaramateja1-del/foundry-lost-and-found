@@ -121,6 +121,17 @@ const reject = async (id, note) =>
                       approval_note = $2
       where id = $1 returning *`, [id, note]));
 
+/* Display name only. Nothing else is writable through this path, so a caller
+   cannot use it to reach a role or a verification flag. */
+const setName = async (userId, name) => {
+  const row = await one(
+    `update users set name = $2, updated_at = now() where id = $1
+      returning id, name, email, role, points, avatar_url`,
+    [userId, name]
+  );
+  return row;
+};
+
 /* The row is anonymised rather than removed. A hard delete would cascade through
    claims, messages and point events, destroying the other party's record of a
    handover and leaving the audit log pointing at nothing. Every field that
@@ -152,6 +163,7 @@ const anonymise = async (userId, passwordHash) => {
 
 module.exports = {
   anonymise,
+  setName,
   toUser, toSafeObject,
   findByEmail, findById, findByIdWithSecrets, create,
   markVerified, setVerificationToken, findByVerificationHash,

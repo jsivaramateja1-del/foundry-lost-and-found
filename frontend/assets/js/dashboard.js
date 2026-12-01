@@ -186,7 +186,7 @@ if (!Auth.isLoggedIn) {
     loadLeaderboard();
 
     const editModal = document.getElementById('modal-edit');
-    const meta = { categories: [], locations: [] };
+    const meta = { categories: [], locations: [], subcategories: {} };
     let editingId = null;
     let editingStatus = '';
 
@@ -275,6 +275,7 @@ if (!Auth.isLoggedIn) {
         const data = await api('/items/meta');
         meta.categories = data.categories;
         meta.locations = data.locations;
+        meta.subcategories = data.subcategories || {};
       } catch {
         const box = document.getElementById('edit-error');
         if (box) {
@@ -310,6 +311,11 @@ if (!Auth.isLoggedIn) {
 
         statusSelect.value = item.status;
         fillSelect(document.getElementById('ef-category'), meta.categories, item.category);
+        /* The edit payload used to omit subcategory, so the server re-checked the
+           old value against the new category and rejected any listing that had
+           one. The list is rebuilt for the item's category with its own value
+           selected, and again whenever the category changes. */
+        fillEditSubcategories(item.category, item.subcategory || '');
         fillSelect(document.getElementById('ef-location'), meta.locations, item.location);
         document.getElementById('ef-custom-category').value = item.customCategory || '';
         document.getElementById('ef-custom-location').value = item.customLocation || '';
@@ -322,8 +328,19 @@ if (!Auth.isLoggedIn) {
       }
     }
 
+    function fillEditSubcategories(category, selected) {
+      const sel = document.getElementById('ef-subcategory');
+      if (!sel) return;
+      const list = (meta.subcategories && meta.subcategories[category]) || [];
+      sel.innerHTML = '<option value="">No subcategory</option>' +
+        list.map((v) => '<option value="' + ui.esc(v) + '">' + ui.esc(v) + '</option>').join('');
+      sel.value = list.includes(selected) ? selected : '';
+    }
+
     document.getElementById('ef-category').addEventListener('change', (event) => {
-      document.getElementById('ef-custom-category-field').hidden = event.target.value !== 'Other';
+      const value = event.target.value;
+      document.getElementById('ef-custom-category-field').hidden = value !== 'Other';
+      fillEditSubcategories(value, '');
     });
     document.getElementById('ef-location').addEventListener('change', (event) => {
       document.getElementById('ef-custom-location-field').hidden = event.target.value !== 'Other';
@@ -361,6 +378,7 @@ if (!Auth.isLoggedIn) {
         type: document.getElementById('ef-type').value,
         title: document.getElementById('ef-title').value.trim(),
         category: document.getElementById('ef-category').value,
+        subcategory: document.getElementById('ef-subcategory').value,
         location: document.getElementById('ef-location').value,
         date: document.getElementById('ef-date').value,
         description: document.getElementById('ef-description').value.trim()

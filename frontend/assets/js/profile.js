@@ -32,7 +32,20 @@
       else { av.textContent = (u.name || "?").trim().charAt(0).toUpperCase(); }
     }
     document.getElementById("profile-fields").innerHTML =
-      row("Name", u.name) +
+      '<div class="detail-row" id="name-row">' +
+        '<span class="detail-row__k">Name</span>' +
+        '<span class="detail-row__v"><span id="name-value">' + esc(u.name || '') + '</span>' +
+        ' <button class="btn btn--ghost btn--sm" type="button" id="name-edit" aria-label="Edit your name">Edit</button></span>' +
+      '</div>' +
+      '<div class="field" id="name-editor" hidden>' +
+        '<label for="name-input">Your name</label>' +
+        '<input class="input" id="name-input" type="text" maxlength="50" autocomplete="name" />' +
+        '<p class="form-error" id="name-error" role="alert" data-show="false"></p>' +
+        '<div class="modal__actions">' +
+          '<button class="btn btn--solid" type="button" id="name-save">Save</button>' +
+          '<button class="btn" type="button" id="name-cancel">Cancel</button>' +
+        '</div>' +
+      '</div>' +
       row("Email", u.email) +
       row("Role", u.role) +
       row("Joined", when(u.createdAt));
@@ -41,6 +54,65 @@
       row("Items returned", u.returns == null ? "0" : u.returns) +
       row("On the leaderboard", u.leaderboardOptOut ? "No, you opted out" : "Yes");
   }).catch(function (e) { fail((e && e.message) || "Could not load your profile"); });
+
+  /* Editing the display name in place. Cancel restores the previous value; a
+     rejected save leaves the editor open with the reason shown, so the value the
+     user typed is not thrown away. */
+  document.addEventListener('click', async function (event) {
+    var editBtn = event.target.closest && event.target.closest('#name-edit');
+    var saveBtn = event.target.closest && event.target.closest('#name-save');
+    var cancelBtn = event.target.closest && event.target.closest('#name-cancel');
+
+    if (editBtn) {
+      var current = document.getElementById('name-value');
+      var input = document.getElementById('name-input');
+      input.value = current ? current.textContent : '';
+      document.getElementById('name-editor').hidden = false;
+      document.getElementById('name-row').hidden = true;
+      input.focus();
+      input.select();
+      return;
+    }
+
+    if (cancelBtn) {
+      document.getElementById('name-editor').hidden = true;
+      document.getElementById('name-row').hidden = false;
+      var err = document.getElementById('name-error');
+      err.dataset.show = 'false';
+      return;
+    }
+
+    if (!saveBtn) return;
+
+    var box = document.getElementById('name-error');
+    var value = document.getElementById('name-input').value.trim();
+    var say = function (msg) { box.textContent = msg || ''; box.dataset.show = msg ? 'true' : 'false'; };
+
+    if (value.length < 2) return say('Your name needs at least two characters.');
+    if (value.length > 50) return say('Your name cannot be longer than 50 characters.');
+    say('');
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving…';
+    try {
+      var res = await api('/auth/me', { method: 'PATCH', auth: true, body: { name: value } });
+      var fresh = (res && res.user) || { name: value };
+      document.getElementById('name-value').textContent = fresh.name;
+      if (typeof Auth !== 'undefined' && Auth.user) {
+        Auth.save(Auth.token, Object.assign({}, Auth.user, { name: fresh.name }), Auth.refreshToken);
+      }
+      var who = document.getElementById('who');
+      if (who) who.textContent = fresh.name;
+      document.getElementById('name-editor').hidden = true;
+      document.getElementById('name-row').hidden = false;
+      if (typeof ui !== 'undefined') ui.toast('Your name has been updated.');
+    } catch (e) {
+      say((e && e.message) || 'Could not update your name.');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save';
+    }
+  });
 
   var fileInput = document.getElementById("avatar-file");
   var preview = document.getElementById("avatar-preview");
