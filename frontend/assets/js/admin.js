@@ -95,7 +95,7 @@ if (!Auth.isLoggedIn) {
                 i.verifiedAt || i.status === 'hidden' ? '<span class="form-note">No action</span>' : `<button class="btn btn--primary" data-verify-found="${i.id}">Verify found item</button>`
               ])).join('')
             : '<tr><td colspan="7" style="color:var(--muted)">No found listings.</td></tr>';
-        } catch (err) { ui.toast(err.message); }
+        } catch (err) { ui.toast(err.message, 'error'); }
 
       }
 
@@ -256,7 +256,7 @@ if (!Auth.isLoggedIn) {
           document.getElementById('admin-content').hidden = true;
           showGuard('refused');
         } else {
-          ui.toast(err.message);
+          ui.toast(err.message, 'error');
         }
       }
     }
@@ -271,7 +271,7 @@ if (!Auth.isLoggedIn) {
       );
       if (reason === null) return;
       if (reason.trim().length < 10) {
-        ui.toast('Give a reason of at least 10 characters.');
+        ui.toast('Give a reason of at least 10 characters.', 'error');
         return;
       }
       overrideBtn.disabled = true;
@@ -280,10 +280,10 @@ if (!Auth.isLoggedIn) {
           method: 'PATCH', auth: true,
           body: { decision, note: reason.trim() }
         });
-        ui.toast(`Claim ${decision === 'approve' ? 'approved' : 'rejected'}.`);
+        ui.toast(`Claim ${decision === 'approve' ? 'approved' : 'rejected'}.`, 'success');
         await loadAdmin();
       } catch (err) {
-        ui.toast(err.message);
+        ui.toast(err.message, 'error');
         overrideBtn.disabled = false;
       }
       return;
@@ -309,9 +309,9 @@ if (!Auth.isLoggedIn) {
           body: { status: select.value },
           auth: true
         });
-        ui.toast(`Status set to ${select.value}`);
+        ui.toast(`Status set to ${select.value}`, 'info');
       } catch (err) {
-        ui.toast(err.message);
+        ui.toast(err.message, 'error');
         await loadAdmin();
       } finally {
         select.disabled = false;
@@ -341,9 +341,9 @@ if (!Auth.isLoggedIn) {
             : { approved: false, note: (window.prompt('Reason for rejecting this application?') || '').trim() };
           if (!approveUser && !body.note) { button.disabled = false; return; }
           await api(`/admin/users/${id}/approve`, { method: 'PATCH', body, auth: true });
-          ui.toast(approveUser ? 'Account approved' : 'Application rejected');
+          ui.toast(approveUser ? 'Account approved' : 'Application rejected', 'success');
           loadAdmin();
-        } catch (err) { ui.toast(err.message); button.disabled = false; }
+        } catch (err) { ui.toast(err.message, 'error'); button.disabled = false; }
         return;
       }
 
@@ -351,10 +351,10 @@ if (!Auth.isLoggedIn) {
         button.disabled = true;
         try {
           await api(`/admin/items/${verify.dataset.verifyFound}/verify`, { method: 'PATCH', auth: true });
-          ui.toast('Found listing verified');
+          ui.toast('Found listing verified', 'success');
           await loadAdmin();
         } catch (err) {
-          ui.toast(err.message);
+          ui.toast(err.message, 'error');
           button.disabled = false;
         }
         return;
@@ -378,10 +378,10 @@ if (!Auth.isLoggedIn) {
           await api(`/admin/users/${suspend.dataset.suspend}/suspend`, {
             method: 'PATCH', body: { suspended: true, reason }, auth: true
           });
-          ui.toast('Account suspended');
+          ui.toast('Account suspended', 'success');
           await loadAdmin();
         } catch (err) {
-          ui.toast(err.message);
+          ui.toast(err.message, 'error');
           button.disabled = false;
         }
         return;
@@ -393,26 +393,26 @@ if (!Auth.isLoggedIn) {
           const id = (resolve || dismiss).dataset.resolve || (resolve || dismiss).dataset.dismiss;
           const status = resolve ? 'resolved' : 'dismissed';
           await api(`/admin/reports/${id}`, { method: 'PATCH', body: { status }, auth: true });
-          ui.toast(`Report ${status}`);
+          ui.toast(`Report ${status}`, 'info');
         } else if (reinstate) {
           await api(`/admin/users/${reinstate.dataset.unsuspend}/suspend`, {
             method: 'PATCH', body: { suspended: false }, auth: true
           });
-          ui.toast('Account reinstated');
+          ui.toast('Account reinstated', 'success');
         } else if (remove) {
           await api(`/admin/items/${remove.dataset.adminDelete}`, { method: 'DELETE', auth: true });
-          ui.toast('Listing removed');
+          ui.toast('Listing removed', 'success');
         } else {
           await api(`/admin/users/${role.dataset.user}/role`, {
             method: 'PATCH',
             body: { role: role.dataset.role },
             auth: true
           });
-          ui.toast(`Role changed to ${role.dataset.role}`);
+          ui.toast(`Role changed to ${role.dataset.role}`, 'success');
         }
         await loadAdmin();
       } catch (err) {
-        ui.toast(err.message);
+        ui.toast(err.message, 'error');
         button.disabled = false;
       }
     });

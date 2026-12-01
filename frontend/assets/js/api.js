@@ -352,9 +352,9 @@ async function initNotifications() {
         const updated = Number(result && result.updated) || 0;
         ui.toast(updated
           ? `${updated} notification${updated === 1 ? '' : 's'} marked as read`
-          : 'No unread notifications');
+          : 'No unread notifications', 'info');
       } catch (err) {
-        ui.toast(err.message);
+        ui.toast(err.message, 'error');
       }
     });
   }
@@ -369,7 +369,7 @@ async function initNotifications() {
       try {
         await api(`/notifications/${item.dataset.notifId}/read`, { method: 'PATCH', auth: true });
       } catch (err) {
-        ui.toast(err.message);
+        ui.toast(err.message, 'error');
         return;
       }
       item.classList.remove('is-unread');
@@ -382,7 +382,7 @@ async function initNotifications() {
       return;
     }
     if (wasUnread) {
-      ui.toast('Marked as read');
+      ui.toast('Marked as read', 'success');
       await load();
     }
   });
@@ -450,3 +450,87 @@ document.addEventListener('error', function (e) {
   el.classList.add('img-failed');
   el.removeAttribute('src');
 }, true);
+
+/* ---------------------------------------------------------- global safety net
+   Without this a script error leaves the page half-rendered with nothing said.
+   Expected failures (401, 404, validation) are already handled where they happen
+   and never reach here. */
+window.addEventListener('error', function (event) {
+  if (!event || !event.error) return;
+  console.error('[foundry] unhandled error:', event.error);
+  if (event.error.handled) return;
+  if (typeof ui !== 'undefined' && ui.toast) {
+    ui.toast('Something went wrong. Try refreshing the page.', 'error');
+  }
+});
+
+window.addEventListener('unhandledrejection', function (event) {
+  var reason = event.reason || {};
+  console.error('[foundry] unhandled rejection:', reason);
+  event.preventDefault();
+  if (reason.status === 401) return;      // the API layer already redirects
+  if (typeof ui !== 'undefined' && ui.toast) {
+    ui.toast('Something went wrong. Try refreshing the page.', 'error');
+  }
+});
+
+/* ------------------------------------------------------------------- offline
+   A failed fetch while offline is a TypeError with no useful message. Saying so
+   plainly is better than "Cannot reach Foundry". */
+(function () {
+  function banner(on) {
+    var el = document.getElementById('offline-banner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'offline-banner';
+      el.className = 'offline-banner';
+      el.setAttribute('role', 'status');
+      el.textContent = 'You are offline. Some features will not work.';
+      document.body.appendChild(el);
+    }
+    el.hidden = !on;
+  }
+
+  window.addEventListener('offline', function () {
+    document.body.classList.add('is-offline');
+    banner(true);
+    if (typeof ui !== 'undefined' && ui.toast) {
+      ui.toast('You are offline. Some features may not work.', 'warning');
+    }
+  });
+
+  window.addEventListener('online', function () {
+    document.body.classList.remove('is-offline');
+    banner(false);
+    if (typeof ui !== 'undefined' && ui.toast) ui.toast('You are back online.', 'success');
+  });
+
+  if (!navigator.onLine) banner(true);
+})();
+
+/* ------------------------------------------------------- session expiry warning
+   Two minutes before the access token dies, say so. The refresh token normally
+   renews first, in which case this never fires. */
+(function () {
+  var warned = false;
+  function schedule(token) {
+    if (!token || token.split('.').length !== 3) return;
+    var payload;
+    try {
+      payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    } catch (e) { return; }
+    if (!payload.exp) return;
+    var ms = payload.exp * 1000 - Date.now() - 2 * 60 * 1000;
+    if (ms <= 0 || ms > 2147483647) return;
+    setTimeout(function () {
+      if (warned) return;
+      warned = true;
+      if (typeof ui !== 'undefined' && ui.toast) {
+        ui.toast('Your session expires in 2 minutes. Save your work.', 'warning');
+      }
+    }, ms);
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Auth !== 'undefined') schedule(Auth.token);
+  });
+})();

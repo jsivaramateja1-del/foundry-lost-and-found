@@ -2413,3 +2413,21 @@ html.theme-changing .btn {
   .site-footer { padding-block: 14px; }
   html { scroll-padding-top: 60px; }
 }
+
+/* Persistent offline banner. */
+.offline-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 450;
+  padding: 8px 16px;
+  background: var(--mustard);
+  color: #2B2622;
+  text-align: center;
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+.offline-banner[hidden] {
+  display: none;
+}

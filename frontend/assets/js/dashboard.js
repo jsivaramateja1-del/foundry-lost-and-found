@@ -28,7 +28,7 @@ if (!Auth.isLoggedIn) {
           Auth.requireLogin('dashboard.html');
           return { ok: false, message: 'Your session expired.' };
         }
-        if (!silent) ui.toast(err.message);
+        if (!silent) ui.toast(err.message, 'error');
         return { ok: false, message: err.message };
       }
 
@@ -99,7 +99,7 @@ if (!Auth.isLoggedIn) {
         const res = await api('/claims/received', { auth: true });
         received = res.claims || [];
       } catch (err) {
-        ui.toast(`Could not load claims received: ${err.message}`);
+        ui.toast(`Could not load claims received: ${err.message}`, 'error');
         received = [];
         receivedFailed = true;
       }
@@ -163,11 +163,11 @@ if (!Auth.isLoggedIn) {
             auth: true
           });
           Auth.save(Auth.token, res.user);
-          ui.toast(res.message);
+          ui.toast(res.message, 'success');
           await loadLeaderboard();
         } catch (err) {
           leaderboardVisible.checked = !wanted;
-          ui.toast(err.message);
+          ui.toast(err.message, 'error');
         } finally {
           leaderboardVisible.disabled = false;
         }
@@ -239,7 +239,7 @@ if (!Auth.isLoggedIn) {
         try {
           await api(`/claims/${pendingHandover}/complete`, { method: 'POST', body: { code }, auth: true });
           closeModalEl(document.getElementById('modal-handover'));
-          ui.toast('Handover confirmed — the listing is now marked returned');
+          ui.toast('Handover confirmed — the listing is now marked returned', 'success');
           await refresh();
         } catch (err) {
           errorBox.textContent = err.message || 'That code was not accepted.';
@@ -324,7 +324,7 @@ if (!Auth.isLoggedIn) {
         document.getElementById('edit-error').dataset.show = 'false';
         openModalEl(editModal);
       } catch (err) {
-        ui.toast(err.message);
+        ui.toast(err.message, 'error');
       }
     }
 
@@ -424,13 +424,13 @@ if (!Auth.isLoggedIn) {
         const reloadFailed = !reload.ok;
 
         if (statusError && reloadFailed) {
-          ui.toast(`Listing details saved, but the status could not be changed to "${wantedStatus}" (${statusError.message}), and the dashboard could not be refreshed (${reload.message}). Reload the page to see the latest state.`);
+          ui.toast(`Listing details saved, but the status could not be changed to "${wantedStatus}" (${statusError.message}), and the dashboard could not be refreshed (${reload.message}). Reload the page to see the latest state.`, 'warning');
         } else if (statusError) {
-          ui.toast(`Listing details saved, but the status could not be changed to "${wantedStatus}": ${statusError.message}`);
+          ui.toast(`Listing details saved, but the status could not be changed to "${wantedStatus}": ${statusError.message}`, 'warning');
         } else if (reloadFailed) {
-          ui.toast(`Listing updated, but the dashboard could not be refreshed (${reload.message}). Reload the page to see the latest state.`);
+          ui.toast(`Listing updated, but the dashboard could not be refreshed (${reload.message}). Reload the page to see the latest state.`, 'warning');
         } else {
-          ui.toast('Listing updated');
+          ui.toast('Listing updated', 'success');
         }
       } finally {
         btn.disabled = false;
@@ -459,10 +459,10 @@ if (!Auth.isLoggedIn) {
       try {
         if (approve) {
           await api(`/claims/${approve.dataset.approve}/review`, { method: 'PATCH', body: { decision: 'approve' }, auth: true });
-          ui.toast('Claim approved');
+          ui.toast('Claim approved', 'success');
         } else if (reject) {
           await api(`/claims/${reject.dataset.reject}/review`, { method: 'PATCH', body: { decision: 'reject' }, auth: true });
-          ui.toast('Claim rejected');
+          ui.toast('Claim rejected', 'success');
         } else if (handover) {
 
           pendingHandover = handover.dataset.handover;
@@ -476,11 +476,11 @@ if (!Auth.isLoggedIn) {
           return;
         } else if (remove) {
           await api(`/items/${remove.dataset.delete}`, { method: 'DELETE', auth: true });
-          ui.toast('Listing deleted');
+          ui.toast('Listing deleted', 'success');
         }
         await refresh();
       } catch (err) {
-        ui.toast(err.message);
+        ui.toast(err.message, 'error');
         button.disabled = false;
       }
     });

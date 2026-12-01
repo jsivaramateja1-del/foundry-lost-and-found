@@ -42,7 +42,7 @@
         var A = auth();
         if (!A || !A.isLoggedIn) {
           event.preventDefault();
-          if (typeof ui !== 'undefined' && ui.toast) ui.toast('Please log in to report an item');
+          if (typeof ui !== 'undefined' && ui.toast) ui.toast('Please log in to report an item', 'warning');
           if (A && A.requireLogin) A.requireLogin('index.html');
           return;
         }

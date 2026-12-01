@@ -88,7 +88,7 @@ async function loadMeta() {
     });
     return meta;
   } catch (err) {
-    ui.toast(err.message);
+    ui.toast(err.message, 'error');
     return { categories: [], locations: [] };
   }
 }
@@ -505,7 +505,7 @@ async function loadThread() {
 
 async function openThread(itemId) {
   if (!Auth.isLoggedIn) {
-    ui.toast('Please log in to message about an item');
+    ui.toast('Please log in to message about an item', 'warning');
     Auth.requireLogin('index.html');
     return;
   }
@@ -633,7 +633,7 @@ async function openItem(id) {
 
     showSimilar(item.id);
   } catch (err) {
-    ui.toast(err.message);
+    ui.toast(err.message, 'error');
   }
 }
 
@@ -768,7 +768,7 @@ async function submitReport(event) {
   event.preventDefault();
 
   if (!Auth.isLoggedIn) {
-    ui.toast('Please log in to post a listing');
+    ui.toast('Please log in to post a listing', 'warning');
     Auth.requireLogin('index.html');
     return;
   }
@@ -816,7 +816,7 @@ async function submitReport(event) {
     document.getElementById('rf-custom-location-field').hidden = true;
     fillSubcategories(document.getElementById('rf-subcategory'), document.getElementById('rf-category').value);
     showFormMessage('report-success', 'Listing posted. It now appears on the board.');
-    ui.toast('Listing posted');
+    ui.toast('Listing posted', 'success');
     closeAllModals();
     await Promise.all([loadItems(), loadStats()]);
     document.getElementById('browse').scrollIntoView({ behavior: 'smooth' });
@@ -830,7 +830,7 @@ async function submitReport(event) {
 
 function openClaim() {
   if (!Auth.isLoggedIn) {
-    ui.toast('Please log in to claim an item');
+    ui.toast('Please log in to claim an item', 'warning');
     Auth.requireLogin('index.html');
     return;
   }
@@ -863,7 +863,7 @@ async function submitClaim(event) {
       auth: true
     });
     closeAllModals();
-    ui.toast('Claim submitted successfully. The listing owner has been notified. You can track your claim from your dashboard.');
+    ui.toast('Claim submitted successfully. The listing owner has been notified. You can track your claim from your dashboard.', 'success');
   } catch (err) {
     box.textContent = err.message;
     box.dataset.show = 'true';
@@ -1008,7 +1008,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.querySelectorAll('[data-open-report]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!Auth.isLoggedIn) {
-        ui.toast('Please log in to report an item');
+        ui.toast('Please log in to report an item', 'warning');
         Auth.requireLogin('index.html');
         return;
       }
@@ -1034,7 +1034,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   messageToggle.addEventListener('click', () => {
     if (!Auth.isLoggedIn) {
-      ui.toast('Please log in to send a message');
+      ui.toast('Please log in to send a message', 'warning');
       Auth.requireLogin('index.html');
       return;
     }
@@ -1079,7 +1079,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   reportToggle.addEventListener('click', () => {
     if (!Auth.isLoggedIn) {
-      ui.toast('Please log in to report a listing');
+      ui.toast('Please log in to report a listing', 'warning');
       Auth.requireLogin('index.html');
       return;
     }

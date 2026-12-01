@@ -105,7 +105,7 @@
       if (who) who.textContent = fresh.name;
       document.getElementById('name-editor').hidden = true;
       document.getElementById('name-row').hidden = false;
-      if (typeof ui !== 'undefined') ui.toast('Your name has been updated.');
+      if (typeof ui !== 'undefined') ui.toast('Your name has been updated.', 'success');
     } catch (e) {
       say((e && e.message) || 'Could not update your name.');
     } finally {
