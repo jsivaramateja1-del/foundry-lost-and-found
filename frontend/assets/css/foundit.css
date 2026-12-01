@@ -635,9 +635,12 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0); }
 ::placeholder { color: var(--ink-3); opacity: 1; }
 
 .menu-toggle {
-  display: none; font: inherit; font-size:var(--t-sm); font-weight: 700; cursor: pointer;
-  min-height: 44px; padding: 0 14px; background: var(--surface); color: var(--ink);
+  /* The label sat at the top of the 44px box because nothing centred it. */
+  display: none; align-items: center; justify-content: center;
+  font: inherit; font-size:var(--t-sm); font-weight: 700; cursor: pointer;
+  min-height: 44px; padding: 0 16px; background: var(--surface); color: var(--ink);
   border: 2px solid var(--line); border-radius: 8px 12px 7px 11px;
+  line-height: 1;
 }
 @media (max-width: 900px) {
   .site-header__inner { flex-wrap: wrap; height: auto; min-height: 60px; padding: 10px var(--pad); gap: 10px; }
