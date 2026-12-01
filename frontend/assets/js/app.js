@@ -1124,7 +1124,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (event.key === 'Escape') closeAllModals();
   });
 
-  document.getElementById('back-to-top').addEventListener('click', (event) => {
+  /* The button this used to attach to is not in the markup, so the call threw and
+     every line after it in this handler never ran. Guarded, and the button is
+     added to the page below. */
+  const toTop = document.getElementById('back-to-top');
+  if (toTop) toTop.addEventListener('click', (event) => {
     event.preventDefault();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });

@@ -17,13 +17,27 @@ const notifications = express.Router();
 
 notifications.get('/', protect, async (req, res, next) => {
   try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 20));
+    const offset = (page - 1) * limit;
+
     const rows = (await many(
       `select id, type, message, link, read, created_at from notifications
-        where user_id = $1 order by created_at desc limit 50`, [req.user.id]))
+        where user_id = $1 order by created_at desc limit $2 offset $3`,
+      [req.user.id, limit, offset]))
       .map((n) => ({ ...n, createdAt: n.created_at }));
+    const total = await one(
+      'select count(*)::int as n from notifications where user_id=$1', [req.user.id]);
     const unread = await one(
       'select count(*)::int as n from notifications where user_id=$1 and read=false', [req.user.id]);
-    res.status(200).json({ notifications: rows, unread: unread.n });
+    res.status(200).json({
+      notifications: rows,
+      unread: unread.n,
+      total: total.n,
+      page,
+      limit,
+      pages: Math.max(1, Math.ceil(total.n / limit))
+    });
   } catch (err) { next(err); }
 });
 

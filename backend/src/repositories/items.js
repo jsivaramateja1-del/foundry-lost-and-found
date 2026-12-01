@@ -50,7 +50,13 @@ const buildFilter = (f = {}) => {
   if (f.type) add('i.type = $?', f.type);
   if (f.category) add('i.category = $?', f.category);
   if (f.subcategory) add('i.subcategory = $?', f.subcategory);
-  if (f.location) add('i.location = $?', f.location);
+  /* A listing filed under "Other" stores its place in custom_location, which this
+     filter never read - so those items could not be found by location at all. */
+  if (f.location) {
+    params.push(f.location);
+    const ph = `$${params.length}`;
+    clauses.push(`(i.location = ${ph} or i.custom_location ilike ${ph})`);
+  }
   if (f.status) add('i.status = $?', f.status);
   if (f.reportedBy) add('i.reported_by = $?', f.reportedBy);
   if (f.from) add('i.date >= $?', f.from);

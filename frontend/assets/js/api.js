@@ -58,16 +58,24 @@ async function api(path, { method = 'GET', body, auth = false, signal } = {}) {
   if (auth && Auth.token) headers.Authorization = `Bearer ${Auth.token}`;
 
   let response;
+  /* 15 seconds, unless the caller supplies its own signal. Without this a stalled
+     request leaves the page waiting forever with no way out. */
+  const controller = signal ? null : new AbortController();
+  const timeout = controller ? setTimeout(() => controller.abort(), 15000) : null;
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
-      signal
+      signal: signal || (controller && controller.signal)
     });
   } catch (err) {
-    if (err.name === 'AbortError') throw err;
+    if (err.name === 'AbortError') {
+      throw new Error('That took too long. Check your connection and try again.');
+    }
     throw new Error('Cannot reach Foundry. Check your connection and try again.');
+  } finally {
+    if (timeout) clearTimeout(timeout);
   }
 
   let data = null;
@@ -404,3 +412,13 @@ async function initNotifications() {
     init();
   }
 })();
+
+/* One delegated handler for every rendered image. A dead photo URL otherwise
+   leaves a broken-image icon in the card, which looks like a fault. */
+document.addEventListener('error', function (e) {
+  var el = e.target;
+  if (!el || el.tagName !== 'IMG' || el.dataset.failed) return;
+  el.dataset.failed = '1';
+  el.classList.add('img-failed');
+  el.removeAttribute('src');
+}, true);

@@ -334,8 +334,21 @@ if (!Auth.isLoggedIn) {
     editModal.addEventListener('click', (event) => {
       if (event.target === editModal) closeModalEl(editModal);
     });
+    /* The handover dialog had no Escape and no backdrop close, so its only exit was
+       the X button. Both dialogs are handled here now. */
+    const handoverModal = document.getElementById('modal-handover');
+    if (handoverModal) {
+      handoverModal.addEventListener('click', (event) => {
+        if (event.target === handoverModal) closeModalEl(handoverModal);
+      });
+      document.querySelectorAll('[data-close-handover]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModalEl(handoverModal));
+      });
+    }
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && editModal.dataset.open === 'true') closeModalEl(editModal);
+      if (event.key !== 'Escape') return;
+      if (editModal.dataset.open === 'true') closeModalEl(editModal);
+      if (handoverModal && handoverModal.dataset.open === 'true') closeModalEl(handoverModal);
     });
 
     document.getElementById('edit-form').addEventListener('submit', async (event) => {

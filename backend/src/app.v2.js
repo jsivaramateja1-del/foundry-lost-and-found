@@ -68,6 +68,20 @@ app.use((req, res, next) => {
    body as base64 data URLs, capped at 5 MB by the item routes. A 50 KB JSON
    limit would reject every photograph upload. What is bounded instead is the
    shape of the document, which is what a hostile client actually abuses. */
+/* Every request gets an id and one line on completion. Without this an error in
+   the logs cannot be tied to the request that caused it. */
+app.use((req, res, next) => {
+  req.id = require('crypto').randomUUID();
+  res.set('X-Request-Id', req.id);
+  const started = Date.now();
+  res.on('finish', () => {
+    const line = `${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - started}ms ${req.id}`;
+    if (res.statusCode >= 500) console.error('[req]', line);
+    else console.log('[req]', line);
+  });
+  next();
+});
+
 app.use(express.json({ limit: '8mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -105,14 +119,40 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get('/api/health', (req, res) => {
-  const { db } = require('./config/pg');
-  let state = 'disconnected';
-  try { state = db() ? 'connected' : 'disconnected'; } catch { state = 'disconnected'; }
-  res.status(200).json({
-    status: 'ok', service: 'foundry-api', time: new Date().toISOString(),
-    db: { state, ok: state === 'connected' }
-  });
+/* Liveness plus a real dependency check. The previous version only asked whether
+   a pool object existed, so it reported healthy with the database down. */
+app.get('/api/health', async (req, res) => {
+  const started = Date.now();
+  let dbOk = false;
+  let dbMs = null;
+  let dbReason = '';
+  try {
+    const { one } = require('./config/pg');
+    const t0 = Date.now();
+    await one('select 1 as ok');
+    dbMs = Date.now() - t0;
+    dbOk = true;
+  } catch (err) {
+    dbReason = err.code || err.message;
+  }
+
+  const mem = process.memoryUsage();
+  const body = {
+    status: dbOk ? 'ok' : 'degraded',
+    service: 'foundry-api',
+    version: process.env.npm_package_version || '1.0.0',
+    time: new Date().toISOString(),
+    uptime: Math.round(process.uptime()),
+    db: { state: dbOk ? 'connected' : 'disconnected', ok: dbOk, latencyMs: dbMs, reason: dbReason || undefined },
+    email: { configured: Boolean(process.env.BREVO_API_KEY && process.env.BREVO_SENDER) },
+    whatsapp: { configured: Boolean(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID) },
+    memory: {
+      rssMb: Math.round(mem.rss / 1048576),
+      heapUsedMb: Math.round(mem.heapUsed / 1048576)
+    },
+    tookMs: Date.now() - started
+  };
+  res.status(dbOk ? 200 : 503).json(body);
 });
 
 app.get('/api/health/ready', async (req, res) => {
@@ -220,7 +260,7 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
     return res.status(400).json({ message: 'Invalid id' });
   }
   const status = err.statusCode || 500;
-  if (status >= 500) console.error(err);
+  if (status >= 500) console.error('[err]', req.id, req.method, req.originalUrl, err);
 
   if (status >= 500 && wantsHtml(req)) {
     return res.status(500).sendFile(path.join(frontendDir, '500.html'));
