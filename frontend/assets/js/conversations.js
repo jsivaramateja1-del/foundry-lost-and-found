@@ -154,6 +154,20 @@
       });
 
       var list = state.withId ? data.messages : [];
+
+      /* If the thread has not changed, stop here. Previously every tick rebuilt
+         the whole list - new elements, fresh listeners, re-decoded photos - for a
+         conversation that had not moved. */
+      var newestId = list.length ? list[list.length - 1].id : null;
+      if (scrollState.primed && list.length === scrollState.lastCount &&
+          newestId === scrollState.lastId && state.withId === scrollState.lastWith) {
+        document.getElementById('cv-claim-wrap').hidden = data.isReporter;
+        pageError('');
+        return;
+      }
+      scrollState.lastId = newestId;
+      scrollState.lastWith = state.withId;
+
       /* Capture before the innerHTML swap, which resets scrollTop to 0. */
       scrollState.top = thread.scrollTop;
       scrollState.atBottom = atBottom();
@@ -308,7 +322,7 @@
 
   if (itemId) {
     loadThread();
-    state.timer = setInterval(function () { if (!document.hidden) loadThread(); }, 1500);
+    state.timer = setInterval(function () { if (!document.hidden) loadThread(); }, 3000);
   } else {
     showList();
   }

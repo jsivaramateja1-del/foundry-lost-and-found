@@ -328,3 +328,12 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS refresh_tokens_hash_uniq ON refresh_tokens (token_hash);
 CREATE INDEX IF NOT EXISTS refresh_tokens_user_idx ON refresh_tokens (user_id);
+
+-- Indexes for the hot sorts and lookups that had none. The board sorts by
+-- created_at with no status filter in the admin view, and the claim queues sort
+-- the same way; without these both scan.
+CREATE INDEX IF NOT EXISTS items_created_idx     ON items (created_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS claims_created_idx    ON claims (created_at DESC);
+CREATE INDEX IF NOT EXISTS claims_status_idx     ON claims (status);
+CREATE INDEX IF NOT EXISTS refresh_tokens_expiry_idx ON refresh_tokens (expires_at);
+CREATE INDEX IF NOT EXISTS messages_thread_idx   ON messages (item_id, sender_id, recipient_id);
