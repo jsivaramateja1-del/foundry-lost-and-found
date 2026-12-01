@@ -64,13 +64,21 @@ if (!Auth.isLoggedIn) {
     }
 
     async function loadAdmin() {
-      /* The page is shared by three roles; naming it "Admin" for a superadmin or a
-         moderator told them the wrong thing about their own account. */
+      /* The page is shared by three roles. Each names itself accurately, and the
+         nav link and the browser tab follow, so a superadmin is never told they
+         are an admin. */
+      var roleLabel = { superadmin: 'Super Admin', admin: 'Admin', moderator: 'Moderator' };
+      var r = (Auth.user && Auth.user.role) || 'admin';
+      var label = roleLabel[r] || 'Admin';
+
       var heading = document.querySelector('.display');
-      if (heading) {
-        var r = (Auth.user && Auth.user.role) || 'admin';
-        heading.textContent = (r === 'superadmin' ? 'Superadmin'
-          : r === 'moderator' ? 'Moderator' : 'Admin') + ' dashboard';
+      if (heading) heading.textContent = label + ' dashboard';
+
+      var navLink = document.querySelector('#primary-nav a[href$="admin.html"]');
+      if (navLink) navLink.textContent = label;
+
+      if (document.title && /Admin/i.test(document.title)) {
+        document.title = document.title.replace(/Admin/i, label);
       }
 
       if (!Auth.isAdmin) {

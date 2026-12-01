@@ -524,8 +524,22 @@ ui.buildMenu = function buildMenu() {
   }
 };
 
+/* Every page carries an Admin link; it names the account's actual role wherever
+   it appears, not just on the admin page itself. */
+ui.labelAdminLinks = function labelAdminLinks() {
+  var A = (typeof Auth !== 'undefined') ? Auth : null;
+  var role = (A && A.user && A.user.role) || '';
+  var label = role === 'superadmin' ? 'Super Admin'
+    : role === 'moderator' ? 'Moderator'
+    : role === 'admin' ? 'Admin' : 'Admin';
+  document.querySelectorAll('a[href$="admin.html"]').forEach(function (a) {
+    if (a.closest('.site-header') || a.closest('#primary-nav')) a.textContent = label;
+  });
+};
+
 document.addEventListener('DOMContentLoaded', function () {
   if (ui && ui.buildMenu) ui.buildMenu();
+  if (ui && ui.labelAdminLinks) ui.labelAdminLinks();
 });
 
 /* ---------------------------------------------------------- global safety net
