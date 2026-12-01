@@ -64,6 +64,15 @@ if (!Auth.isLoggedIn) {
     }
 
     async function loadAdmin() {
+      /* The page is shared by three roles; naming it "Admin" for a superadmin or a
+         moderator told them the wrong thing about their own account. */
+      var heading = document.querySelector('.display');
+      if (heading) {
+        var r = (Auth.user && Auth.user.role) || 'admin';
+        heading.textContent = (r === 'superadmin' ? 'Superadmin'
+          : r === 'moderator' ? 'Moderator' : 'Admin') + ' dashboard';
+      }
+
       if (!Auth.isAdmin) {
         showGuard('role');
         return;
@@ -258,8 +267,10 @@ if (!Auth.isLoggedIn) {
              problem that does not exist. */
           try { Auth.clear(); } catch {  }
           document.getElementById('admin-content').hidden = true;
-          document.getElementById('guard').innerHTML = 'Your session has expired. '
+          var g = document.getElementById('guard');
+          g.innerHTML = 'Your session has expired. '
             + '<a href="auth.html?next=admin.html" style="color:var(--accent)">Log in again</a>.';
+          g.hidden = false;   /* without this the page rendered blank */
         } else if (err.status === 403) {
           document.getElementById('admin-content').hidden = true;
           showGuard('refused');
