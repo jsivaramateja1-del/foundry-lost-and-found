@@ -498,7 +498,13 @@ ui.buildMenu = function buildMenu() {
     add(login);
   }
 
-  if (isStaff) {
+  /* Several pages already carry Admin and Log out in their own nav - the
+     dashboard lists both - so adding them again put two of each in the menu. */
+  var navHas = function (href) {
+    return !!nav.querySelector('a[href$="' + href + '"]');
+  };
+
+  if (isStaff && !navHas('admin.html')) {
     var admin = document.createElement('a');
     admin.href = 'admin.html';
     admin.textContent = 'Admin';

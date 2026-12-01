@@ -2548,6 +2548,9 @@ html.theme-changing .btn {
 
 /* A greeting at the top of the menu, so the account still has a name on it. */
 .nav__greeting {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   padding: 10px 4px 8px;
   font-family: var(--mono);
   font-size: var(--t-xs);
@@ -2559,6 +2562,7 @@ html.theme-changing .btn {
 }
 .nav__greeting strong {
   display: block;
+  line-height: 1.3;
   font-family: var(--sans);
   font-size: var(--t-base);
   letter-spacing: 0;
@@ -2617,4 +2621,10 @@ html.theme-changing .btn {
   .site-header .nav__greeting[data-menu-added] {
     display: block;
   }
+}
+
+/* A header button with no data-* attribute escaped every hide rule and stayed in
+   the phone row beside the logo. Anything secondary leaves the row with the rest. */
+@media (max-width: 899px) {
+  .site-header .header-actions [data-secondary] { display: none !important; }
 }
