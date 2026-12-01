@@ -714,7 +714,10 @@ header.site-header > .brand:hover { text-decoration: none; }
 
 .panel__head { flex-wrap:wrap; }
 
-.notifications__panel { width:min(320px, calc(100% - 2 * var(--pad))); }
+/* This sized the panel against its parent, which is only the Alerts button -
+   about 63px - so 100% - 72px came out negative and the panel collapsed to its
+   borders. The rule below sets an explicit 320px; the mobile block sets width
+   auto against the viewport. */
 @media (max-width:480px) {
   .notifications__panel { position:fixed; left:var(--pad); right:var(--pad);
     top:auto; width:auto; }
