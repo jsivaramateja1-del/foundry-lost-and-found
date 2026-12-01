@@ -524,6 +524,20 @@ ui.buildMenu = function buildMenu() {
   }
 };
 
+/* Show/hide for password fields. This lived in auth.js and reset.js, which the
+   profile page does not load, so adding a toggle there did nothing. Delegated, so
+   it covers fields added to any page. */
+document.addEventListener('click', function (event) {
+  var button = event.target.closest && event.target.closest('[data-toggle-password]');
+  if (!button) return;
+  var input = document.getElementById(button.getAttribute('data-toggle-password'));
+  if (!input) return;
+  var show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  button.classList.toggle('is-revealed', show);
+  button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+});
+
 /* Every page carries an Admin link; it names the account's actual role wherever
    it appears, not just on the admin page itself. */
 ui.labelAdminLinks = function labelAdminLinks() {

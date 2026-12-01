@@ -20,12 +20,12 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
   <link rel="manifest" href="manifest.json">
-  <script src="assets/js/theme-init.js?v=20261201T"></script>
+  <script src="assets/js/theme-init.js?v=20261201U"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="style" href="assets/css/foundit.css?v=20261201T">
-  <link rel="stylesheet" href="assets/css/foundit.css?v=20261201T" />
+  <link rel="preload" as="style" href="assets/css/foundit.css?v=20261201U">
+  <link rel="stylesheet" href="assets/css/foundit.css?v=20261201U" />
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -109,16 +109,34 @@
       <p class="form-error" id="password-error" role="alert" data-show="false"></p>
       <div class="field">
         <label for="pw-current">Current password</label>
-        <input class="input" id="pw-current" type="password" autocomplete="current-password" required name="current-password" />
+        <div class="password-field">
+              <input class="input" id="pw-current" type="password" autocomplete="current-password" required name="current-password" />
+              <button type="button" class="password-field__toggle" data-toggle-password="pw-current" aria-label="Show password">
+                <svg class="eye eye--open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+                <svg class="eye eye--closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A11 11 0 0112 6c6.5 0 10.5 6 10.5 6a19 19 0 01-3.4 4M6.3 7.4A19 19 0 001.5 12S5.5 18 12 18a10.6 10.6 0 004.6-1"/></svg>
+              </button>
+            </div>
       </div>
       <div class="field">
         <label for="pw-new">New password</label>
-        <input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="8" required name="new-password" />
+        <div class="password-field">
+              <input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="8" required name="new-password" />
+              <button type="button" class="password-field__toggle" data-toggle-password="pw-new" aria-label="Show password">
+                <svg class="eye eye--open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+                <svg class="eye eye--closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A11 11 0 0112 6c6.5 0 10.5 6 10.5 6a19 19 0 01-3.4 4M6.3 7.4A19 19 0 001.5 12S5.5 18 12 18a10.6 10.6 0 004.6-1"/></svg>
+              </button>
+            </div>
         <p class="form-note" id="pw-strength" data-show="false"></p>
       </div>
       <div class="field">
         <label for="pw-confirm">Confirm new password</label>
-        <input class="input" id="pw-confirm" type="password" autocomplete="new-password" minlength="8" required name="confirm-password" />
+        <div class="password-field">
+              <input class="input" id="pw-confirm" type="password" autocomplete="new-password" minlength="8" required name="confirm-password" />
+              <button type="button" class="password-field__toggle" data-toggle-password="pw-confirm" aria-label="Show password">
+                <svg class="eye eye--open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+                <svg class="eye eye--closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A11 11 0 0112 6c6.5 0 10.5 6 10.5 6a19 19 0 01-3.4 4M6.3 7.4A19 19 0 001.5 12S5.5 18 12 18a10.6 10.6 0 004.6-1"/></svg>
+              </button>
+            </div>
         <p class="form-note" id="pw-match" data-show="false"></p>
       </div>
       <button class="btn btn--solid" type="submit" id="pw-submit" disabled>Change password</button>
@@ -153,7 +171,13 @@
       <p class="form-error" id="delete-error" role="alert" data-show="false"></p>
       <div class="field">
         <label for="del-password">Your password</label>
-        <input class="input" id="del-password" type="password" autocomplete="current-password" required name="password" />
+        <div class="password-field">
+          <input class="input" id="del-password" type="password" autocomplete="current-password" required name="password" />
+          <button type="button" class="password-field__toggle" data-toggle-password="del-password" aria-label="Show password">
+                <svg class="eye eye--open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 12S5.5 5.5 12 5.5 22.5 12 22.5 12 18.5 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+                <svg class="eye eye--closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A11 11 0 0112 6c6.5 0 10.5 6 10.5 6a19 19 0 01-3.4 4M6.3 7.4A19 19 0 001.5 12S5.5 18 12 18a10.6 10.6 0 004.6-1"/></svg>
+              </button>
+        </div>
       </div>
       <div class="field">
         <label for="del-confirm">Type DELETE to confirm</label>
@@ -190,10 +214,10 @@
   </div>
 </footer>
 
-<script src="assets/js/api.js?v=20261201T"></script>
-<script src="assets/js/nav.js?v=20261201T"></script>
-<script src="assets/js/theme.js?v=20261201T"></script>
-<script src="assets/js/profile.js?v=20261201T"></script>
+<script src="assets/js/api.js?v=20261201U"></script>
+<script src="assets/js/nav.js?v=20261201U"></script>
+<script src="assets/js/theme.js?v=20261201U"></script>
+<script src="assets/js/profile.js?v=20261201U"></script>
 <script>
 (function () {
   var now = new Date().getFullYear();
