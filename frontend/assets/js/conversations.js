@@ -89,10 +89,19 @@
       shell.hidden = false;
       listHead.textContent = 'Your conversations';
       people.innerHTML = rows.length ? rows.map(function (c) {
+        /* The row shows the person's picture when they have one, and their initial
+           when they do not. The API has always sent other_avatar; this list simply
+           never rendered it. */
+        var initial = (c.other_name || '?').trim().charAt(0).toUpperCase();
+        var face = c.other_avatar
+          ? '<span class="cv__av has-pic" style="background-image:url(' + ui.esc(c.other_avatar) + ')"></span>'
+          : '<span class="cv__av">' + ui.esc(initial) + '</span>';
         return '<button class="cv__person" data-item="' + ui.esc(c.item_id) + '" data-with="' + ui.esc(c.other_id) + '" data-name="' + ui.esc(c.other_name) + '">' +
-          '<span class="cv__name">' + ui.esc(c.item_title) + '</span>' +
+          face +
+          '<span class="cv__name">' + ui.esc(c.item_title) +
+            '<span class="cv__sub">' + ui.esc(c.other_name) + '</span>' +
+          '</span>' +
           '<span class="cv__count">' + (c.unread ? c.unread + ' new' : c.message_count) + '</span>' +
-          '<span class="cv__sub">' + ui.esc(c.other_name) + '</span>' +
         '</button>';
       }).join('') : '<p class="note" style="padding:14px">No conversations yet. Open a listing and choose Message.</p>';
       people.querySelectorAll('[data-item]').forEach(function (b) {

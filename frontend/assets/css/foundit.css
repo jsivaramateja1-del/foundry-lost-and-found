@@ -2686,3 +2686,6 @@ html.theme-changing .btn {
 .cv__av.has-pic { color: transparent; }
 .cv__name { flex: 1 1 auto; min-width: 0; }
 .cv__back { border-bottom: 2px solid var(--line); }
+
+.cv__person .cv__name { display: flex; flex-direction: column; line-height: 1.25; }
+.cv__person .cv__sub { font-size: var(--t-xs); color: var(--ink-3); }

@@ -10,7 +10,8 @@ if (!Auth.isLoggedIn) {
        token live. logoutAndGo revokes both before leaving the page. */
     document.getElementById('logout').addEventListener('click', (event) => {
       event.preventDefault();
-      Auth.logoutAndGo('index.html?loggedout=1');
+      if (typeof logoutAndGo === 'function') logoutAndGo('index.html?loggedout=1');
+      else window.location.href = 'index.html?loggedout=1';
     });
 
     const row = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;

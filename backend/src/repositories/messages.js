@@ -139,12 +139,14 @@ async function myConversations(userId) {
     `with pairs as (
        select m.item_id,
               case when m.sender_id = $1 then m.recipient_id else m.sender_id end as other_id,
+              'message'::text as kind,
               m.body, m.created_at, m.read_at, m.sender_id
          from messages m
         where m.sender_id = $1 or m.recipient_id = $1
        union all
        select c.item as item_id,
               case when c.claimant = $1 then i.reported_by else c.claimant end as other_id,
+              'claim'::text as kind,
               coalesce(nullif(btrim(c.message), ''), 'Claimed this item') as body,
               c.created_at,
               null::timestamptz as read_at,
@@ -163,7 +165,7 @@ async function myConversations(userId) {
             count(*)::int as message_count,
             max(p.created_at) as last_at,
             (array_agg(p.body order by p.created_at desc))[1] as last_body,
-            count(*) filter (where p.sender_id <> $1 and p.read_at is null)::int as unread
+            count(*) filter (where p.kind = 'message' and p.sender_id <> $1 and p.read_at is null)::int as unread
        from pairs p
        join items i on i.id = p.item_id
        join users u on u.id = p.other_id

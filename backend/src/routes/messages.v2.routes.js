@@ -27,6 +27,8 @@ router.get('/', protect, async (req, res, next) => {
     res.json({
       messages: thread,
       isReporter: audience.isReporter,
+      reporterId: audience.reporterId,
+      reporterName: audience.reporterName,
       canMessage: audience.isReporter ? (audience.others || []) : [audience.reporterId],
       conversations: conversations || [],
       otherTyping: await messages.typingOn(req.params.id, req.user.id),

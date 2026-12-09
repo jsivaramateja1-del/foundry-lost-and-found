@@ -275,7 +275,10 @@ function initMobileNav() {
   });
 }
 
-const SAFE_NOTIFICATION_TARGET = /^(index|dashboard|admin)\.html(#(listings|claims-received|claims-made))?$/;
+/* auth.html is on the list because the account-approved and account-rejected
+   notifications point there - the one message a blocked user needs most. It was
+   being rejected as unsafe, so those rows rendered unclickable. */
+const SAFE_NOTIFICATION_TARGET = /^(index|dashboard|admin|auth)\.html(#(listings|claims-received|claims-made))?$/;
 
 function safeNotificationTarget(link) {
   const value = String(link || '');
