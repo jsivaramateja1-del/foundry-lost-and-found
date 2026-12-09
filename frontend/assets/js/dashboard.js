@@ -76,7 +76,7 @@ if (!Auth.isLoggedIn) {
               `<button class="btn btn--ghost" data-delete="${i.id}">Delete</button>`
             ].join(' ')
           ])).join('')
-        : '<tr><td colspan="5" style="color:var(--muted)">You have not posted anything yet.</td></tr>';
+        : '<tr><td colspan="6" style="color:var(--muted)">You have not posted anything yet.</td></tr>';
 
       try {
         const mine = await api('/claims/mine', { auth: true });
@@ -321,6 +321,18 @@ if (!Auth.isLoggedIn) {
            selected, and again whenever the category changes. */
         fillEditSubcategories(item.category, item.subcategory || '');
         fillSelect(document.getElementById('ef-location'), meta.locations, item.location);
+        /* The meta list has no Other, so a listing filed under it could not be
+           re-selected here and saving quietly rewrote the location to the first
+           option. The create form appends this option by hand; the edit form
+           never did. */
+        var locSel = document.getElementById('ef-location');
+        if (!locSel.querySelector('option[value="Other"]')) {
+          var otherOpt = document.createElement('option');
+          otherOpt.value = 'Other';
+          otherOpt.textContent = 'Other (type it)';
+          locSel.appendChild(otherOpt);
+        }
+        locSel.value = item.location || 'AB1';
         document.getElementById('ef-custom-category').value = item.customCategory || '';
         document.getElementById('ef-custom-location').value = item.customLocation || '';
         document.getElementById('ef-custom-category-field').hidden = item.category !== 'Other';

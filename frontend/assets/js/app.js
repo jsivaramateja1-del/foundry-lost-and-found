@@ -1071,7 +1071,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         auth: true,
         body: { recipientId: state.currentItem.reportedBy, body: text }
       });
-      window.location.href = 'conversations.html';
+      /* Land on the thread that was just written to, not the picker. Sending a
+         message and arriving at "Pick a conversation" reads as though it was
+         lost. */
+      var peer = state.currentItem.reportedBy;
+      window.location.href = 'conversations.html?item=' + encodeURIComponent(state.currentItem.id) +
+        (peer ? '&with=' + encodeURIComponent(peer) : '') +
+        (state.currentItem.reporterName ? '&name=' + encodeURIComponent(state.currentItem.reporterName) : '');
     } catch (err) {
       showFormMessage('message-error', err.message || 'That message did not send');
     } finally {

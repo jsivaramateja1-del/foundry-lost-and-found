@@ -14,8 +14,22 @@ async function audienceFor(itemId, userId) {
 
   if (isReporter) {
 
+    /* Claimants belong here too, and the order has to be deterministic - it was an
+       unordered distinct, so the default correspondent could change between loads. */
     const rows = await many(
-      'select distinct sender_id as id from messages where item_id = $1 and recipient_id = $2',
+      `select id from (
+         select m.sender_id as id, max(m.created_at) as at
+           from messages m
+          where m.item_id = $1 and m.recipient_id = $2
+          group by m.sender_id
+         union all
+         select c.claimant as id, max(c.created_at) as at
+           from claims c
+          where c.item = $1
+          group by c.claimant
+       ) t
+       group by id
+       order by max(at) desc`,
       [itemId, reporterId]
     );
     return { isReporter: true, reporterId, reporterName: item.reporter_name, reporterAvatar: item.reporter_avatar, others: rows.map((r) => r.id) };
@@ -66,12 +80,24 @@ async function conversationsFor(itemId, userId) {
     return [{ otherId: audience.reporterId, otherName: audience.reporterName || 'The person who posted it', otherAvatar: audience.reporterAvatar || null, count: rows.length, last: rows.length ? rows[rows.length - 1] : null }];
   }
 
+  /* Someone who claimed but has not messaged still has a thread - the claim is
+     shown inside it - so they belong in the rail too. Only people who had sent a
+     message were listed, so a claim-only conversation opened from the top list
+     was missing from the rail beside it. */
   const rows = await many(
-    `select m.sender_id as other_id, u.name as other_name, u.avatar_url as other_avatar,
-            count(*)::int as n, max(m.created_at) as last_at
-       from messages m join users u on u.id = m.sender_id
-      where m.item_id = $1 and m.recipient_id = $2
-      group by m.sender_id, u.name, u.avatar_url
+    `select p.other_id, u.name as other_name, u.avatar_url as other_avatar,
+            count(*)::int as n, max(p.created_at) as last_at
+       from (
+         select m.sender_id as other_id, m.created_at
+           from messages m
+          where m.item_id = $1 and m.recipient_id = $2
+         union all
+         select c.claimant as other_id, c.created_at
+           from claims c
+          where c.item = $1
+       ) p
+       join users u on u.id = p.other_id
+      group by p.other_id, u.name, u.avatar_url
       order by last_at desc`,
     [itemId, userId]
   );

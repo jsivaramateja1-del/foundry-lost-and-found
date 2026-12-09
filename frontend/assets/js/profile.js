@@ -227,7 +227,10 @@
         .then(function () {
           var av = document.getElementById("avatar-preview");
           av.style.backgroundImage = "";
-          av.textContent = "?";
+          /* Every other empty avatar shows the person's initial; this one showed a
+             literal question mark. */
+          var nm = (Auth.user && Auth.user.name) || "";
+          av.textContent = nm.trim() ? nm.trim().charAt(0).toUpperCase() : "?";
           document.getElementById("avatar-note").textContent = "Photo removed.";
         })
         .catch(function () { document.getElementById("avatar-note").textContent = "Could not remove the photo."; });
