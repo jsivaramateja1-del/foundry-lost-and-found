@@ -1,7 +1,12 @@
 const { many, one } = require('../config/pg');
 
 async function audienceFor(itemId, userId) {
-  const item = await one('select reported_by from items where id = $1', [itemId]);
+  /* The poster's name is public elsewhere - the board shows who reported an item -
+     so there is nothing to protect by withholding it here. */
+  const item = await one(
+    `select i.reported_by, u.name as reporter_name
+       from items i join users u on u.id = i.reported_by
+      where i.id = $1`, [itemId]);
   if (!item) return null;
 
   const reporterId = item.reported_by;
@@ -13,10 +18,10 @@ async function audienceFor(itemId, userId) {
       'select distinct sender_id as id from messages where item_id = $1 and recipient_id = $2',
       [itemId, reporterId]
     );
-    return { isReporter: true, reporterId, others: rows.map((r) => r.id) };
+    return { isReporter: true, reporterId, reporterName: item.reporter_name, others: rows.map((r) => r.id) };
   }
 
-  return { isReporter: false, reporterId, others: [reporterId] };
+  return { isReporter: false, reporterId, reporterName: item.reporter_name, others: [reporterId] };
 }
 
 async function threadFor(itemId, userId, withId) {
@@ -58,7 +63,7 @@ async function conversationsFor(itemId, userId) {
 
   if (!audience.isReporter) {
     const rows = await threadFor(itemId, userId, audience.reporterId);
-    return [{ otherId: audience.reporterId, otherName: 'The person who posted it', count: rows.length, last: rows.length ? rows[rows.length - 1] : null }];
+    return [{ otherId: audience.reporterId, otherName: audience.reporterName || 'The person who posted it', count: rows.length, last: rows.length ? rows[rows.length - 1] : null }];
   }
 
   const rows = await many(
