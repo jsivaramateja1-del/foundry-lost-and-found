@@ -2,7 +2,10 @@
   "use strict";
   var qs = new URLSearchParams(window.location.search);
   var itemId = (qs.get('item') || '').trim();
-  var state = { withId: null, me: null, reporterId: null, timer: null };
+  /* Opening a conversation from the list has to carry who it is with. It used to
+     pass only the item, so the thread had to guess the person - and when the
+     guess did not match, the conversation opened empty. */
+  var state = { withId: (qs.get('with') || '').trim() || null, me: null, reporterId: null, timer: null };
 
   var empty = document.getElementById('cv-empty');
   var shell = document.getElementById('cv-shell');
@@ -84,7 +87,7 @@
       shell.hidden = false;
       listHead.textContent = 'Your conversations';
       people.innerHTML = rows.length ? rows.map(function (c) {
-        return '<button class="cv__person" data-item="' + ui.esc(c.item_id) + '">' +
+        return '<button class="cv__person" data-item="' + ui.esc(c.item_id) + '" data-with="' + ui.esc(c.other_id) + '">' +
           '<span class="cv__name">' + ui.esc(c.item_title) + '</span>' +
           '<span class="cv__count">' + (c.unread ? c.unread + ' new' : c.message_count) + '</span>' +
           '<span class="cv__sub">' + ui.esc(c.other_name) + '</span>' +
@@ -92,7 +95,8 @@
       }).join('') : '<p class="note" style="padding:14px">No conversations yet. Open a listing and choose Message.</p>';
       people.querySelectorAll('[data-item]').forEach(function (b) {
         b.addEventListener('click', function () {
-          window.location.href = 'conversations.html?item=' + encodeURIComponent(b.dataset.item);
+          window.location.href = 'conversations.html?item=' + encodeURIComponent(b.dataset.item) +
+            (b.dataset.with ? '&with=' + encodeURIComponent(b.dataset.with) : '');
         });
       });
       title.textContent = 'Pick a conversation';
