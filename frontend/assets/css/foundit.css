@@ -2637,3 +2637,52 @@ html.theme-changing .btn {
 @media (max-width: 899px) {
   .site-header .header-actions [data-secondary] { display: none !important; }
 }
+
+/* Avatar in the conversation header and beside each person in the list. */
+.cv__peer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.cv__peer-av {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--sunken);
+  background-size: cover;
+  background-position: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: var(--t-lg);
+  color: var(--ink-2);
+  overflow: hidden;
+}
+.cv__peer-av.has-pic { color: transparent; }
+
+.cv__person { display: flex; align-items: center; gap: 10px; }
+.cv__av {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--sunken);
+  background-size: cover;
+  background-position: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.cv__av.has-pic { color: transparent; }
+.cv__name { flex: 1 1 auto; min-width: 0; }
+.cv__back { border-bottom: 2px solid var(--line); }

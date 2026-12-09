@@ -136,6 +136,20 @@
         || (convs.length === 1 ? convs[0] : null);
       var peer = (peerEntry && peerEntry.otherName) || state.withName || null;
       title.textContent = peer || (data.isReporter ? 'People who wrote to you' : 'The person who posted this item');
+
+      var av = document.getElementById('cv-peer-av');
+      if (av) {
+        var pic = (peerEntry && peerEntry.otherAvatar) || null;
+        if (pic) {
+          av.style.backgroundImage = 'url(' + pic + ')';
+          av.textContent = '';
+          av.classList.add('has-pic');
+        } else {
+          av.style.backgroundImage = '';
+          av.classList.remove('has-pic');
+          av.textContent = (peer || '?').trim().charAt(0).toUpperCase();
+        }
+      }
       if (data.otherTyping) {
         sub.textContent = 'typing…';
         sub.className = 'note cv__typing';
@@ -145,14 +159,21 @@
         sub.className = presence === 'Online' ? 'note cv__online' : 'note';
       }
 
-      people.innerHTML = convs.length
-        ? data.conversations.map(function (c) {
-            var on = c.otherId === state.withId ? ' cv__person--on' : '';
-            return '<button class="cv__person' + on + '" data-with="' + ui.esc(c.otherId) + '">' +
-              '<span class="cv__name">' + ui.esc(c.otherName) + '</span>' +
-              '<span class="cv__count">' + c.count + '</span></button>';
-          }).join('')
-        : '<button class="cv__person cv__person--on" data-back="1"><span class="cv__name">← All conversations</span></button>';
+      /* The way back to the full list is always present. It used to render only
+         when there were no conversations, so inside a thread there was no exit. */
+      var backLink = '<button class="cv__person cv__back" data-back="1">' +
+        '<span class="cv__name">← All conversations</span></button>';
+      people.innerHTML = backLink + convs.map(function (c) {
+        var on = c.otherId === state.withId ? ' cv__person--on' : '';
+        var initial = (c.otherName || '?').trim().charAt(0).toUpperCase();
+        var face = c.otherAvatar
+          ? '<span class="cv__av has-pic" style="background-image:url(' + ui.esc(c.otherAvatar) + ')"></span>'
+          : '<span class="cv__av">' + ui.esc(initial) + '</span>';
+        return '<button class="cv__person' + on + '" data-with="' + ui.esc(c.otherId) + '">' +
+          face +
+          '<span class="cv__name">' + ui.esc(c.otherName) + '</span>' +
+          '<span class="cv__count">' + c.count + '</span></button>';
+      }).join('');
       people.querySelectorAll('[data-with]').forEach(function (b) {
         b.addEventListener('click', function () { state.withId = b.dataset.with; loadThread(); });
       });

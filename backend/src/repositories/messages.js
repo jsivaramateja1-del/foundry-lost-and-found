@@ -4,7 +4,7 @@ async function audienceFor(itemId, userId) {
   /* The poster's name is public elsewhere - the board shows who reported an item -
      so there is nothing to protect by withholding it here. */
   const item = await one(
-    `select i.reported_by, u.name as reporter_name
+    `select i.reported_by, u.name as reporter_name, u.avatar_url as reporter_avatar
        from items i join users u on u.id = i.reported_by
       where i.id = $1`, [itemId]);
   if (!item) return null;
@@ -18,10 +18,10 @@ async function audienceFor(itemId, userId) {
       'select distinct sender_id as id from messages where item_id = $1 and recipient_id = $2',
       [itemId, reporterId]
     );
-    return { isReporter: true, reporterId, reporterName: item.reporter_name, others: rows.map((r) => r.id) };
+    return { isReporter: true, reporterId, reporterName: item.reporter_name, reporterAvatar: item.reporter_avatar, others: rows.map((r) => r.id) };
   }
 
-  return { isReporter: false, reporterId, reporterName: item.reporter_name, others: [reporterId] };
+  return { isReporter: false, reporterId, reporterName: item.reporter_name, reporterAvatar: item.reporter_avatar, others: [reporterId] };
 }
 
 async function threadFor(itemId, userId, withId) {
@@ -63,19 +63,19 @@ async function conversationsFor(itemId, userId) {
 
   if (!audience.isReporter) {
     const rows = await threadFor(itemId, userId, audience.reporterId);
-    return [{ otherId: audience.reporterId, otherName: audience.reporterName || 'The person who posted it', count: rows.length, last: rows.length ? rows[rows.length - 1] : null }];
+    return [{ otherId: audience.reporterId, otherName: audience.reporterName || 'The person who posted it', otherAvatar: audience.reporterAvatar || null, count: rows.length, last: rows.length ? rows[rows.length - 1] : null }];
   }
 
   const rows = await many(
-    `select m.sender_id as other_id, u.name as other_name,
+    `select m.sender_id as other_id, u.name as other_name, u.avatar_url as other_avatar,
             count(*)::int as n, max(m.created_at) as last_at
        from messages m join users u on u.id = m.sender_id
       where m.item_id = $1 and m.recipient_id = $2
-      group by m.sender_id, u.name
+      group by m.sender_id, u.name, u.avatar_url
       order by last_at desc`,
     [itemId, userId]
   );
-  return rows.map((r) => ({ otherId: r.other_id, otherName: r.other_name, count: r.n, lastAt: r.last_at }));
+  return rows.map((r) => ({ otherId: r.other_id, otherName: r.other_name, otherAvatar: r.other_avatar || null, count: r.n, lastAt: r.last_at }));
 }
 
 async function send(itemId, senderId, recipientId, body, image) {
@@ -159,6 +159,7 @@ async function myConversations(userId) {
             i.type as item_type,
             p.other_id,
             u.name as other_name,
+            u.avatar_url as other_avatar,
             count(*)::int as message_count,
             max(p.created_at) as last_at,
             (array_agg(p.body order by p.created_at desc))[1] as last_body,
@@ -166,7 +167,7 @@ async function myConversations(userId) {
        from pairs p
        join items i on i.id = p.item_id
        join users u on u.id = p.other_id
-      group by p.item_id, i.title, i.status, i.type, p.other_id, u.name
+      group by p.item_id, i.title, i.status, i.type, p.other_id, u.name, u.avatar_url
       order by last_at desc
       limit 100`,
     [userId]
