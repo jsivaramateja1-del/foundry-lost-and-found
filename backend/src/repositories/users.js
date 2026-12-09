@@ -126,10 +126,10 @@ const reject = async (id, note) =>
 const setName = async (userId, name) => {
   const row = await one(
     `update users set name = $2, updated_at = now() where id = $1
-      returning id, name, email, role, points, avatar_url`,
+      returning *`,
     [userId, name]
   );
-  return row;
+  return toUser(row);   /* toSafeObject expects the mapped shape, not a raw row */
 };
 
 /* The row is anonymised rather than removed. A hard delete would cascade through

@@ -44,7 +44,10 @@ const el = {
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 let lastFocused = null;
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/* The server measures the base64 string, which is about 1.37x the decoded bytes,
+   so the client has to leave that headroom or a photo the UI calls acceptable
+   comes back rejected. */
+const MAX_IMAGE_BYTES = Math.floor((5 * 1024 * 1024) / 1.37);
 
 const PAGE_SIZE = 12;
 state.page = 1;
@@ -552,7 +555,9 @@ async function sendThreadMessage(event) {
 async function openItem(id) {
 
   try {
-    const { item } = await api(`/items/${id}`);
+    /* Sent with the token so the server returns reportedBy; without it the
+       poster is never recognised as the owner of their own listing. */
+    const { item } = await api(`/items/${id}`, { auth: Auth.isLoggedIn });
     state.activeItemId = item.id;
 
     const place = item.location === 'Other' && item.customLocation ? item.customLocation : item.location;

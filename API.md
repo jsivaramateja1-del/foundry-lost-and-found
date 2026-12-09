@@ -104,14 +104,14 @@ same transaction.
 | Method | Path | Auth | Notes |
 |---|---|---|---|
 | GET | `/api/conversations` | yes | Every thread you belong to |
-| POST | `/api/messages/typing` | yes | `{ itemId, typing }` |
+| POST | `/api/items/:id/messages/typing` | yes | `{ typing }` — no body item id; it is in the path |
 | GET | `/api/notifications` | yes | `?page=&limit=` → `{ notifications, unread, total, page, pages }` |
 | PATCH | `/api/notifications/read-all` | yes | Marks all read |
-| DELETE | `/api/notifications/:id` | yes | Delete one |
+| PATCH | `/api/notifications/:id/read` | yes | Mark one as read |
 | GET | `/api/dashboard/me` | yes | Your stats, points, badges, leaderboard |
 | GET | `/api/leaderboard?period=` | no | `week`, `month` or `all`. Students only |
 | GET | `/api/campus/locations` | no | Verified campus locations |
-| POST | `/api/reports` | yes | `{ itemId, reason }` |
+| POST | `/api/reports` | yes | `{ item, reason }` — the field is `item`, not `itemId` |
 | GET/POST/DELETE | `/api/whatsapp` | yes | Subscription management. No interface yet |
 
 ## Admin — `/api/admin` (admin or superadmin unless noted)

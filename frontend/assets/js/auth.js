@@ -74,15 +74,8 @@ function finish(token, user, refreshToken) {
   window.location.href = nextUrl;
 }
 
-document.querySelectorAll('[data-toggle-password]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const input = document.getElementById(button.dataset.togglePassword);
-    const show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    button.classList.toggle('is-revealed', show);
-    button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-  });
-});
+/* The show/hide handler lives in api.js as a delegated listener; a second one
+   here fired as well, toggling twice and leaving the field hidden. */
 
 function scorePassword(value) {
   if (!value) return { score: 0, label: 'Use at least 8 characters' };

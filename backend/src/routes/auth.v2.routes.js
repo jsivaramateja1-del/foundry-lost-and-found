@@ -94,7 +94,10 @@ const signToken = (user) => jwt.sign(
   { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
 );
 
-const publicUser = (u) => ({ ...users.toSafeObject(u), leaderboardOptOut: u.leaderboardOptOut });
+/* toSafeObject already maps leaderboard_opt_out to leaderboardOptOut. The extra
+   key here read the camelCase name off a snake_case row, so it was always
+   undefined and overwrote the correct value. */
+const publicUser = (u) => users.toSafeObject(u);
 
 function rateLimitKey(req) {
   const b = (req && req.body) || {};

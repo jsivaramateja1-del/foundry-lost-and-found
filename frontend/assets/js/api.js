@@ -225,9 +225,10 @@ const THEME_KEY = 'foundry.theme';
 function applyTheme(theme) {
   const value = theme === 'light' ? 'light' : 'dark';
   document.documentElement.dataset.theme = value;
-  document.querySelectorAll('[data-theme-icon]').forEach((node) => {
-    node.textContent = value === 'light' ? '\u263e' : '\u2600';
-  });
+  /* The icon is two inline SVGs that CSS shows and hides by theme. Writing a
+     glyph here destroyed them and put back the \u263e / \u2600 characters that
+     render as * on devices whose font lacks them. */
+
   document.querySelectorAll('[data-theme-toggle]').forEach((node) => {
     node.setAttribute('aria-label', value === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
   });
@@ -517,7 +518,10 @@ ui.buildMenu = function buildMenu() {
     out.className = 'nav__logout';
     out.textContent = 'Log out';
     out.addEventListener('click', function () {
-      if (A && A.logoutAndGo) A.logoutAndGo('index.html');
+      /* logoutAndGo is a global function, not a method on Auth, so this check
+         always failed and fell through to a plain navigation - leaving the token
+         in storage so the next page still rendered as signed in. */
+      if (typeof logoutAndGo === 'function') logoutAndGo('index.html');
       else window.location.href = 'index.html';
     });
     add(out);
@@ -551,9 +555,29 @@ ui.labelAdminLinks = function labelAdminLinks() {
   });
 };
 
+/* Mark the current page in the nav. This lived in nav.js, which index.html,
+   dashboard.html and admin.html do not load, so the board never showed itself as
+   the current page while thirteen other pages did. */
+ui.markActiveNav = function markActiveNav() {
+  var here = window.location.pathname.split('/').pop() || 'index.html';
+  if (here === '') here = 'index.html';
+  document.querySelectorAll('.nav a').forEach(function (a) {
+    var href = (a.getAttribute('href') || '').split('#')[0];
+    if (!href) return;
+    if (href === here) {
+      a.classList.add('nav__link--active');
+      a.setAttribute('aria-current', 'page');
+    } else {
+      a.classList.remove('nav__link--active');
+      a.removeAttribute('aria-current');
+    }
+  });
+};
+
 document.addEventListener('DOMContentLoaded', function () {
   if (ui && ui.buildMenu) ui.buildMenu();
   if (ui && ui.labelAdminLinks) ui.labelAdminLinks();
+  if (ui && ui.markActiveNav) ui.markActiveNav();
 });
 
 /* ---------------------------------------------------------- global safety net

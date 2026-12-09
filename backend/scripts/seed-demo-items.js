@@ -91,10 +91,15 @@ const ITEMS = [
       await one(
         `insert into items
            (title, description, category, subcategory, location, date, type, status,
-            reported_by, image_url)
-         values ($1,$2,$3,$4,$5, current_date - $6::int, $7, 'open', $8, $9)`,
+            reported_by, image_url, custom_category)
+         values ($1,$2,$3,$4,$5, current_date - $6::int, $7, 'open', $8, $9, $10)`,
+        /* image_url is NOT NULL with a default of '', so a listing without a
+           photo has to send '' rather than null or the insert is rejected and the
+           whole seed run stops at that item. Items filed under Other also need a
+           custom category, or the dashboard refuses to save them later. */
         [it.title, it.description, it.category, it.subcategory, it.location,
-         it.daysAgo, it.type, reporter.id, it.imageUrl || null]);
+         it.daysAgo, it.type, reporter.id, it.imageUrl || '',
+         it.category === 'Other' ? (it.customCategory || it.subcategory || 'Other') : '']);
       created += 1;
     }
 

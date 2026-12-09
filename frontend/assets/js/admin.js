@@ -5,8 +5,11 @@ if (!Auth.isLoggedIn) {
 
     document.getElementById('who').textContent = Auth.user ? Auth.user.name : '';
 
-    document.getElementById('logout').addEventListener('click', () => {
-      try { Auth.clear(); } catch {  }
+    /* Auth.clear() alone leaves the token valid on the server and the refresh
+       token live. logoutAndGo revokes both before leaving the page. */
+    document.getElementById('logout').addEventListener('click', (event) => {
+      event.preventDefault();
+      Auth.logoutAndGo('index.html?loggedout=1');
     });
 
     function row(cells) {
