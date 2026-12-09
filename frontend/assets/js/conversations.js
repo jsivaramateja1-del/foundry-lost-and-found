@@ -5,7 +5,9 @@
   /* Opening a conversation from the list has to carry who it is with. It used to
      pass only the item, so the thread had to guess the person - and when the
      guess did not match, the conversation opened empty. */
-  var state = { withId: (qs.get('with') || '').trim() || null, me: null, reporterId: null, timer: null };
+  var state = { withId: (qs.get('with') || '').trim() || null,
+                withName: (qs.get('name') || '').trim() || null,
+                me: null, reporterId: null, timer: null };
 
   var empty = document.getElementById('cv-empty');
   var shell = document.getElementById('cv-shell');
@@ -87,7 +89,7 @@
       shell.hidden = false;
       listHead.textContent = 'Your conversations';
       people.innerHTML = rows.length ? rows.map(function (c) {
-        return '<button class="cv__person" data-item="' + ui.esc(c.item_id) + '" data-with="' + ui.esc(c.other_id) + '">' +
+        return '<button class="cv__person" data-item="' + ui.esc(c.item_id) + '" data-with="' + ui.esc(c.other_id) + '" data-name="' + ui.esc(c.other_name) + '">' +
           '<span class="cv__name">' + ui.esc(c.item_title) + '</span>' +
           '<span class="cv__count">' + (c.unread ? c.unread + ' new' : c.message_count) + '</span>' +
           '<span class="cv__sub">' + ui.esc(c.other_name) + '</span>' +
@@ -96,7 +98,8 @@
       people.querySelectorAll('[data-item]').forEach(function (b) {
         b.addEventListener('click', function () {
           window.location.href = 'conversations.html?item=' + encodeURIComponent(b.dataset.item) +
-            (b.dataset.with ? '&with=' + encodeURIComponent(b.dataset.with) : '');
+            (b.dataset.with ? '&with=' + encodeURIComponent(b.dataset.with) : '') +
+            (b.dataset.name ? '&name=' + encodeURIComponent(b.dataset.name) : '');
         });
       });
       title.textContent = 'Pick a conversation';
@@ -124,15 +127,15 @@
       form.hidden = false;
       listHead.textContent = 'On this listing';
 
-      var peer = null;
-      if (data.isReporter) {
-        var found = (data.conversations || []).filter(function (c) { return c.otherId === state.withId; })[0];
-        peer = found ? found.otherName : null;
-        title.textContent = peer || 'People who wrote to you';
-      } else {
-        peer = (data.conversations && data.conversations[0] && data.conversations[0].otherName) || null;
-        title.textContent = peer || 'The person who posted this item';
-      }
+      /* Resolve who this thread is with, in order of how much we trust the source:
+         the conversation matching the one we opened, then the only conversation
+         there is, then the name carried in the URL. Only if all three are missing
+         do we fall back to a description. */
+      var convs = data.conversations || [];
+      var peerEntry = convs.filter(function (c) { return c.otherId === state.withId; })[0]
+        || (convs.length === 1 ? convs[0] : null);
+      var peer = (peerEntry && peerEntry.otherName) || state.withName || null;
+      title.textContent = peer || (data.isReporter ? 'People who wrote to you' : 'The person who posted this item');
       if (data.otherTyping) {
         sub.textContent = 'typing…';
         sub.className = 'note cv__typing';
@@ -142,7 +145,7 @@
         sub.className = presence === 'Online' ? 'note cv__online' : 'note';
       }
 
-      people.innerHTML = data.isReporter && data.conversations.length
+      people.innerHTML = convs.length
         ? data.conversations.map(function (c) {
             var on = c.otherId === state.withId ? ' cv__person--on' : '';
             return '<button class="cv__person' + on + '" data-with="' + ui.esc(c.otherId) + '">' +
