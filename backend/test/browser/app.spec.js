@@ -23,7 +23,9 @@ test.describe('public board', () => {
     await page.getByText('Black Wireless Earbuds').first().click();
     // reportedBy is a uuid with the name in reporterName; reading .name on the
     // uuid rendered 'A student' for every listing.
-    await expect(page.getByText('Browser Student').first()).toBeVisible();
+    // Scoped to the dialog: the name also appears in the header's menu greeting,
+    // which is hidden above the mobile breakpoint.
+    await expect(page.locator('#modal-item').getByText('Browser Student').first()).toBeVisible();
   });
 
   test('search narrows the board', async ({ page }) => {
@@ -71,7 +73,10 @@ test.describe('authentication', () => {
     // The endpoint returned entries/position while the page read
     // leaderboard/rank, so this panel always said 'Could not load'.
     await expect(page.locator('body')).not.toContainText('Could not load the leaderboard');
-    await expect(page.getByText('Browser Student').first()).toBeVisible();
+    // Scoped to the leaderboard itself. The name also appears in the header's
+    // menu greeting, which is hidden above the mobile breakpoint, so an
+    // unscoped text match resolved to that hidden copy instead of the row.
+    await expect(page.locator('#leaderboard-list').getByText('Browser Student').first()).toBeVisible();
   });
 
   test('the dashboard shows the notification the seed created', async ({ page }) => {
