@@ -40,6 +40,17 @@ const PASSWORD = 'BrowserTest123';
       [title, `Seeded listing: ${title}`, category, location, date, type, student.id]);
   }
 
+  /* The leaderboard does not read users.points - it sums completed point_events,
+     inner joined. The seed set points = 12 on the row and created no events, so
+     the student never appeared on the board and the browser test that checks for
+     them could not pass. 12 is 10 for a return plus 2 for a found listing. */
+  await many(
+    `insert into point_events (user_id, type, points, event_key, status)
+     values ($1, 'return', 10, $2, 'completed'),
+            ($1, 'found_item', 2, $3, 'completed')`,
+    [student.id, `seed-return-${student.id}`, `seed-found-${student.id}`]
+  );
+
   // A notification, so the bell has something to show.
   await one(
     `insert into notifications (user_id, type, message, link)
